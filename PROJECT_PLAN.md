@@ -1,0 +1,35 @@
+# Barangay Pulse: Implementation Plan and Progress
+
+## Status
+
+| Phase | Scope | Status |
+|---|---|---|
+| 1 | Inspect project, plan | Done |
+| 2 | Multi-barangay structure, Super Admin, barangay assignment, authorization | **Built; run `php artisan test` to verify** |
+| 3 | Resident records, verification, profiles, password change, forgot password | **Built; run `php artisan test` to verify** |
+| 4 | Transactions: services/indigency, blotter, health appointments, community reports, My Transactions | Planned |
+| 5 | Projects, events, announcements, Freedom Wall | Planned |
+| 6 | Volunteer and rewards | Planned |
+| 7 | Real dashboards and analytics | Planned |
+| 8 | Full testing and demo preparation | Planned |
+
+## Current state of the pages
+
+Working with real data: login, registration (with barangay), logout, role access, the whole Super Admin area
+(dashboard stats, barangays, barangay admins, residents, activity logs).
+
+Also working with real data (Phase 3): Barangay Admin > Residents (CRUD + verification), My Profile for all roles, change password, forgot / reset password.
+
+Still static mockups (no data saved): the other resident pages (services, requests, activities, announcements, projects, feedback, transactions) and the other `/admin/*` pages (dashboard, reports, services, events, projects, feedback, announcements, inter-barangay, network).
+
+## Design decisions
+
+* One shared database; every barangay-owned table gets `barangay_id` (FK, indexed).
+* Super Admin has `barangay_id = NULL` and is platform-level; everyone else needs an active barangay.
+* Barangay data isolation will be enforced with a reusable query scope plus Laravel Policies in Phase 3+, not only by hiding menus.
+* Statuses and reference numbers (Phase 4): unguessable reference codes, a `transaction_status_history` table for every status change.
+* Public Barangay Admin registration does not exist: the Super Admin creates admins.
+
+## Known gaps to schedule
+
+Email verification, Terms and Privacy pages, profile photo upload, file-upload hardening (Phase 4/5), custom 403/404/429 pages, forced password change on first admin login.

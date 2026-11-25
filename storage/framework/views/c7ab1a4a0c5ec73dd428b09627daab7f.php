@@ -1,0 +1,11 @@
+<?php $__env->startSection('title', 'Add Barangay Admin'); ?>
+
+<?php $__env->startSection('content'); ?>
+<h2 class="text-2xl font-bold text-brand-navy mb-6">Add Barangay Admin</h2>
+<form method="POST" action="<?php echo e(route('superadmin.admins.store')); ?>" class="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm max-w-3xl">
+    <?php echo csrf_field(); ?>
+    <?php echo $__env->make('superadmin.admins._form', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+</form>
+<?php $__env->stopSection(); ?>
+
+<?php echo $__env->make('layouts.superadmin', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\xampp\htdocs\barangay-pulse-withauth\resources\views/superadmin/admins/create.blade.php ENDPATH**/ ?>

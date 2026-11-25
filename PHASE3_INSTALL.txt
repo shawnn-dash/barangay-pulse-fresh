@@ -1,0 +1,19 @@
+BARANGAY PULSE - PHASE 3 PATCH
+(resident records + verification, working profiles, change password, forgot password)
+
+Requires: Phase 2 patch AND fix1 already installed (your test run showed all passing).
+
+1. BACK UP your project folder and export your database from phpMyAdmin.
+2. Extract this ZIP INTO your project root (the folder that contains app, routes, resources...),
+   choosing "Replace the files in the destination".
+3. From the project root in PowerShell:
+
+   Remove-Item resources\views\admin\residents.blade.php -ErrorAction SilentlyContinue
+   composer dump-autoload
+   php artisan migrate
+   php artisan optimize:clear
+   npm run build
+   php artisan test
+
+4. Forgot-password emails: with the default MAIL_MAILER=log nothing is emailed; the message (with the reset link)
+   is written to storage\logs\laravel.log. See .env.example ("Password reset emails") for Gmail SMTP settings.

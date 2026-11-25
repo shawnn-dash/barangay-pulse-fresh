@@ -1,0 +1,12 @@
+@php
+    $badge = match ($resident->verification_status) {
+        'verified' => 'bg-green-100 text-green-800',
+        'needs_correction' => 'bg-red-100 text-red-800',
+        default => 'bg-amber-100 text-amber-800',
+    };
+@endphp
+@if($resident->is_active)
+    <span class="{{ $badge }} px-3 py-1 rounded-full text-[10px] font-bold uppercase">{{ $resident->verificationLabel() }}</span>
+@else
+    <span class="bg-gray-200 text-gray-700 px-3 py-1 rounded-full text-[10px] font-bold uppercase">Deactivated</span>
+@endif
