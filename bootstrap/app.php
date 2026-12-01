@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureRole::class,
             'password.changed' => \App\Http\Middleware\EnsurePasswordChanged::class,
+            'resident.verified' => \App\Http\Middleware\EnsureResidentVerified::class,
         ]);
 
         // Unauthenticated visitors of a protected URL are sent to the matching login page.

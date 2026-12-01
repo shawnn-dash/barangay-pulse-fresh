@@ -4,7 +4,15 @@ namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Models\Activity;
+use App\Models\Announcement;
 use App\Models\Barangay;
+use App\Models\BlotterReport;
+use App\Models\CommunityReport;
+use App\Models\FeedbackPost;
+use App\Models\HealthAppointment;
+use App\Models\Project;
+use App\Models\ServiceRequest;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -25,6 +33,13 @@ class DashboardController extends Controller
             'residents' => $scope(User::whereIn('role', User::RESIDENT_ROLES))->count(),
             'admins' => $scope(User::where('role', User::ROLE_ADMIN))->count(),
             'pending_verifications' => $scope(User::whereIn('role', User::RESIDENT_ROLES)->where('verification_status', User::VERIFICATION_PENDING))->count(),
+            'pending_transactions' => collect([ServiceRequest::class, BlotterReport::class, HealthAppointment::class, CommunityReport::class])
+                ->sum(fn ($model) => $scope($model::query()->where('status', 'pending'))->count()),
+            'announcements_published' => $scope(Announcement::query()->where('status', 'published'))->count(),
+            'activities_total' => $scope(Activity::query()->where('status', '!=', 'archived'))->count(),
+            'projects_published' => $scope(Project::query()->where('status', 'published'))->count(),
+            'reports_total' => $scope(CommunityReport::query())->count(),
+            'feedback_posts' => $scope(FeedbackPost::query())->count(),
             // Platform-level data-quality check (not meaningful for a single barangay).
             'unassigned_users' => User::whereNull('barangay_id')->where('role', '!=', User::ROLE_SUPER_ADMIN)->count(),
         ];

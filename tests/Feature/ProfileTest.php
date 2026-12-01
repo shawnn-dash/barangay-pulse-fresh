@@ -87,9 +87,12 @@ class ProfileTest extends TestCase
 
     public function test_each_role_only_reaches_its_own_profile_area(): void
     {
-        $this->actingAs($this->resident())->get('/admin/profile')->assertForbidden();
-        $this->actingAs($this->resident())->get('/superadmin/profile')->assertForbidden();
-        $this->actingAs($this->admin())->get('/resident/profile')->assertForbidden();
+        $resident = $this->resident();
+        $admin = $this->admin();
+
+        $this->actingAs($resident)->get('/admin/profile')->assertForbidden();
+        $this->actingAs($resident)->get('/superadmin/profile')->assertForbidden();
+        $this->actingAs($admin)->get('/resident/profile')->assertForbidden();
     }
 
     // ---------------------------------------------------------------- Updating details
@@ -190,6 +193,18 @@ class ProfileTest extends TestCase
         $this->actingAs($resident)->put('/resident/profile', $this->details($resident, ['phone' => '09999999999', 'address' => 'New street']));
 
         $this->assertSame('verified', $resident->fresh()->verification_status);
+    }
+
+    public function test_changing_only_the_birth_date_format_does_not_unverify_but_a_new_date_does(): void
+    {
+        $resident = $this->resident(['birthdate' => '1995-05-15']);
+        $this->actingAs(User::findOrFail($resident->id));
+
+        $this->put('/resident/profile', $this->details($resident, ['birthdate' => '1995-05-15']))->assertSessionHasNoErrors();
+        $this->assertSame('verified', $resident->fresh()->verification_status);
+
+        $this->put('/resident/profile', $this->details($resident, ['birthdate' => '1996-01-01']))->assertSessionHasNoErrors();
+        $this->assertSame('pending', $resident->fresh()->verification_status);
     }
 
     public function test_correcting_details_resubmits_the_record_for_verification(): void

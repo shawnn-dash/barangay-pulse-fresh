@@ -7,8 +7,8 @@
 | 1 | Inspect project, plan | Done |
 | 2 | Multi-barangay structure, Super Admin, barangay assignment, authorization | **Built; run `php artisan test` to verify** |
 | 3 | Resident records, verification, profiles, password change, forgot password | **Built; run `php artisan test` to verify** |
-| 4 | Transactions: services/indigency, blotter, health appointments, community reports, My Transactions | Planned |
-| 5 | Projects, events, announcements, Freedom Wall | Planned |
+| 4 | Transactions: service requests (5 types), blotter, health appointments, community reports, My Transactions | **Built; run `php artisan test` to verify** |
+| 5 | Announcements, activities (+ registration, attendance), infrastructure projects, Freedom Wall, Super Admin content overview | **Built; run `php artisan test` to verify** |
 | 6 | Volunteer and rewards | Planned |
 | 7 | Real dashboards and analytics | Planned |
 | 8 | Full testing and demo preparation | Planned |
@@ -20,7 +20,11 @@ Working with real data: login, registration (with barangay), logout, role access
 
 Also working with real data (Phase 3): Barangay Admin > Residents (CRUD + verification), My Profile for all roles, change password, forgot / reset password.
 
-Still static mockups (no data saved): the other resident pages (services, requests, activities, announcements, projects, feedback, transactions) and the other `/admin/*` pages (dashboard, reports, services, events, projects, feedback, announcements, inter-barangay, network).
+Also working with real data (Phase 4): service requests, blotter, health appointments, community reports, My Transactions.
+
+Also working with real data (Phase 5): announcements, activities and event registration, infrastructure projects, Freedom Wall, Super Admin content overview and dashboard counts.
+
+Still static mockups (no data saved): the Admin dashboard, Admin Inter-Barangay Coordination and Barangay Network pages.
 
 ## Design decisions
 

@@ -36,6 +36,19 @@
         <p class="text-xs font-bold text-gray-500 uppercase">Pending Verifications</p>
         <p class="text-3xl font-bold text-brand-navy mt-2">{{ $stats['pending_verifications'] }}</p>
     </div>
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+        <p class="text-xs font-bold text-gray-500 uppercase">Pending Transactions</p>
+        <p class="text-3xl font-bold text-brand-navy mt-2">{{ $stats['pending_transactions'] }}</p>
+        <p class="text-xs text-gray-500 mt-1">requests, reports, appointments</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm"><p class="text-xs font-bold text-gray-500 uppercase">Announcements</p><p class="text-3xl font-bold text-brand-navy mt-2">{{ $stats['announcements_published'] }}</p><p class="text-xs text-gray-500 mt-1">published</p></div>
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm"><p class="text-xs font-bold text-gray-500 uppercase">Activities</p><p class="text-3xl font-bold text-brand-navy mt-2">{{ $stats['activities_total'] }}</p><p class="text-xs text-gray-500 mt-1">not archived</p></div>
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm"><p class="text-xs font-bold text-gray-500 uppercase">Projects</p><p class="text-3xl font-bold text-brand-navy mt-2">{{ $stats['projects_published'] }}</p><p class="text-xs text-gray-500 mt-1">published</p></div>
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm"><p class="text-xs font-bold text-gray-500 uppercase">Community Reports</p><p class="text-3xl font-bold text-brand-navy mt-2">{{ $stats['reports_total'] }}</p></div>
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm"><p class="text-xs font-bold text-gray-500 uppercase">Freedom Wall Posts</p><p class="text-3xl font-bold text-brand-navy mt-2">{{ $stats['feedback_posts'] }}</p></div>
 </div>
 
 @if(! $selected && $stats['unassigned_users'] > 0)
@@ -91,5 +104,4 @@
         </tbody>
     </table>
 </div>
-<p class="text-xs text-gray-400 mt-6">Transactions, projects, events and reports will appear here as those modules are built.</p>
 @endsection

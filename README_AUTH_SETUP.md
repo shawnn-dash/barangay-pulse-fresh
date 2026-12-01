@@ -73,6 +73,46 @@ php artisan test
 * **Forgot password** (`/forgot-password`): emailed single-use link that expires after 60 minutes. The page answers the same way whether or not the
   email has an account. In development `MAIL_MAILER=log` writes the email to `storage/logs/laravel.log`; see `.env.example` for Gmail SMTP.
 
+## Transactions (Phase 4)
+
+Residents (verified only) and Barangay Admins now work with four real modules. Every item gets an unguessable reference
+number (e.g. `IND-26-7KQ3ZX`) and a status history.
+
+| Module | Resident | Barangay Admin |
+|---|---|---|
+| **Service requests** (Certificate of Indigency, Barangay Clearance, Business Permit, Scholarship, Senior Citizen ID) | `/resident/services` | `/admin/services` |
+| **Blotter reports** | `/resident/blotter/create` | `/admin/blotter` |
+| **Health appointments** | `/resident/health/create` | `/admin/appointments` |
+| **Community reports** (optional photo) | `/resident/reports/create` | `/admin/reports` |
+| **My Transactions** (everything the resident submitted) | `/resident/transactions` | |
+
+* **Resident CRUD:** submit, view, **edit while still pending**, **cancel** (the record is kept, nothing is deleted).
+* **Admin:** list, search, filter by status/type, open, and process. Status changes follow fixed transitions, some need remarks,
+  health appointments need a date and time, blotter hearings need a future date. Admins see only their own barangay.
+* **Privacy:** blotter "private notes" are never shown to the resident; residents see "Barangay staff", not admin names.
+* **Photos:** stored on the private disk with a random name, served only to the owner and the same-barangay admin; JPG/PNG/WebP up to 2 MB.
+* Pending / needs-correction residents can browse but are redirected with a message when they try to submit.
+
+## Community content (Phase 5)
+
+Every barangay-owned record carries its `barangay_id`; admins only ever reach their own barangay (other barangays answer 404);
+residents see only **published** records of their own barangay. Nothing is hard-deleted: content is **archived**, Freedom Wall posts
+and replies are soft-deleted.
+
+| Module | Resident | Barangay Admin |
+|---|---|---|
+| **Announcements** (draft / publish / archive, category, urgent flag, audience = everyone or one purok, optional banner) | `/resident/announcements` | `/admin/announcements` |
+| **Activities & Events** (youth-only option, capacity, registration, attendance, cancel with reason) | `/resident/activities` | `/admin/activities` (+ participants & attendance) |
+| **Infrastructure Projects** (phase + progress, progress-update history, budget, photo) | `/resident/infrastructure` | `/admin/infrastructure` |
+| **Freedom Wall** (post, anonymous, rating, like, reply, report, edit/delete own) | `/resident/feedback` | `/admin/feedback` (official replies, status tracking, hide/restore, reports) |
+| **Content overview** (browse all barangays, archive content, hide a post; every action audited) | | Super Admin: `/superadmin/content` |
+
+* Event registrations also appear in **My Transactions** (reference `EVT-yy-XXXXXX`).
+* Registering / posting / replying / liking / reporting need a **verified** resident; reading does not.
+* Banner photos are stored on the private disk and served only through an authorised route (`/media/...`): drafts, archived items and other barangays' images stay private.
+* Project phase and progress change **only** through progress updates, so every change leaves a history. A completed or cancelled project is final.
+
 ## What is NOT built yet
 
-Service requests, blotter, health appointments, community reports, announcements, events, projects, Freedom Wall, volunteer, analytics. Those pages are still static mockups. See `PROJECT_PLAN.md`.
+Volunteer & Rewards (hours, certificates, points), real dashboard analytics for Barangay Admins, the Inter-Barangay / Barangay Network pages,
+project progress photos, email notifications, printable certificates, Terms & Privacy pages. See `PROJECT_PLAN.md`.

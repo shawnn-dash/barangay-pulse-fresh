@@ -6,6 +6,7 @@ use App\Http\Requests\UpdateProfileRequest;
 use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -31,11 +32,19 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        $user->fill(Arr::only($request->validated(), ['name', 'email', 'phone', 'address', 'purok', 'birthdate']));
+        $data = Arr::only($request->validated(), ['name', 'email', 'phone', 'address', 'purok', 'birthdate']);
+
+        // Compare the real values (not isDirty(), which depends on how the model was loaded).
+        $identityChanged = $user->isResidentArea() && (
+            (array_key_exists('name', $data) && $user->name !== $data['name'])
+            || (array_key_exists('birthdate', $data)
+                && $user->birthdate?->format('Y-m-d') !== ($data['birthdate'] ? Carbon::parse($data['birthdate'])->format('Y-m-d') : null))
+        );
+
+        $user->fill($data);
         $message = 'Profile updated successfully.';
 
         if ($user->isResidentArea()) {
-            $identityChanged = $user->isDirty('name') || $user->isDirty('birthdate');
 
             if ($user->verification_status === User::VERIFICATION_VERIFIED && $identityChanged) {
                 // Identity details changed after verification: the barangay must check them again.
