@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ResidentController as AdminResidentController;
 use App\Http\Controllers\Admin\ManageActivitiesController;
 use App\Http\Controllers\Admin\ManageAnnouncementsController;
@@ -149,9 +150,7 @@ Route::prefix('resident')->middleware(['auth', 'role:resident,youth', 'password.
 Route::prefix('admin')->middleware(['auth', 'role:admin', 'password.changed'])->group(function () {
     
     // 1. Dashboard
-    Route::get('/dashboard', function () { 
-        return view('admin.dashboard'); 
-    });
+    Route::get('/dashboard', AdminDashboardController::class)->name('admin.dashboard');
 
     // 2. Resident Records & Verification
     // Resident records & verification (hard-limited to the admin's own barangay; no delete, only deactivate)

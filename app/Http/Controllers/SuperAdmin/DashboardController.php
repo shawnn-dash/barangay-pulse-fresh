@@ -14,6 +14,7 @@ use App\Models\HealthAppointment;
 use App\Models\Project;
 use App\Models\ServiceRequest;
 use App\Models\User;
+use App\Support\BarangayAnalytics;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -56,6 +57,11 @@ class DashboardController extends Controller
             ->limit(8)
             ->get();
 
-        return view('superadmin.dashboard', compact('stats', 'overview', 'recentLogs', 'barangays', 'selected'));
+        // Same figures the Barangay Admin sees, here for one barangay (when filtered) or the whole platform.
+        $trend = BarangayAnalytics::monthlyTrend($barangayId);
+        $breakdown = BarangayAnalytics::statusBreakdown($barangayId);
+        $byType = BarangayAnalytics::byType($barangayId);
+
+        return view('superadmin.dashboard', compact('stats', 'overview', 'recentLogs', 'barangays', 'selected', 'trend', 'breakdown', 'byType'));
     }
 }

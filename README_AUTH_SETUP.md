@@ -112,7 +112,15 @@ and replies are soft-deleted.
 * Banner photos are stored on the private disk and served only through an authorised route (`/media/...`): drafts, archived items and other barangays' images stay private.
 * Project phase and progress change **only** through progress updates, so every change leaves a history. A completed or cancelled project is final.
 
+## Dashboards and demo data (Phases 7 and 8)
+
+* **Barangay Admin** (`/admin/dashboard`): live counters, a "Waiting for Action" queue across service requests, blotter, health appointments and community reports, "Needs Attention" (pending longer than 3 days), a 6-month trend, status breakdown, average response time and recent admin activity. The barangay always comes from the signed-in admin, never from the request.
+* **Resident** (`/resident/dashboard`): own request counts plus real announcements and upcoming events of their barangay (same visibility rules as the Announcements and Activities pages).
+* **Super Admin** (`/superadmin/dashboard`): the same analytics for the whole platform or one barangay (filter).
+* The numbers come from `App\Support\BarangayAnalytics`. Charts are plain HTML/CSS (no chart library).
+* **Demo data:** `php artisan db:seed --class=DemoSeeder` (local only). See `DEMO_GUIDE.md`.
+
 ## What is NOT built yet
 
-Volunteer & Rewards (hours, certificates, points), real dashboard analytics for Barangay Admins, the Inter-Barangay / Barangay Network pages,
+Volunteer & Rewards (hours, certificates, points), the Inter-Barangay / Barangay Network pages,
 project progress photos, email notifications, printable certificates, Terms & Privacy pages. See `PROJECT_PLAN.md`.

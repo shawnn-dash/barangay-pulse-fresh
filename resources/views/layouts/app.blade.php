@@ -28,29 +28,15 @@
         
         <!-- Right Side Header Items -->
         <div class="flex items-center gap-6">
-            <!-- Notification Bell -->
-            <button class="text-gray-700 hover:text-brand-navy transition relative">
-                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
-                </svg>
-                <span class="absolute top-0.5 right-0.5 w-2 h-2 bg-black rounded-full"></span>
-            </button>
-            
-            <!-- Vertical Divider -->
-            <div class="h-6 w-[1px] bg-gray-200"></div>
-
-            <!-- Profile Section -->
-        <div class="flex items-center gap-3 cursor-pointer hover:opacity-80 transition">
-    
-    <div class="w-9 h-9 rounded-full bg-cover bg-center ring-2 ring-brand-teal/30" style="background-image: url('{{ asset('images/fbprof.jpg') }}')"></div>
-</div>
+            <!-- Profile Section (initial letter until residents can upload a photo) -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-brand-teal text-white flex items-center justify-center font-bold shadow-sm ring-2 ring-brand-teal/30" aria-hidden="true">
+                    {{ strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
+                </div>
                 <div>
                     <p class="text-sm font-bold text-brand-navy leading-none">{{ auth()->user()->name }}</p>
                     <p class="text-[10px] text-brand-teal font-bold mt-1 uppercase tracking-wider">{{ auth()->user()->isYouth() ? 'Youth / SK' : 'Resident' }} · {{ auth()->user()->barangay?->name }}</p>
                 </div>
-                <svg class="w-4 h-4 text-gray-400 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                </svg>
             </div>
         </div>
     </header>

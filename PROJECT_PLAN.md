@@ -10,8 +10,8 @@
 | 4 | Transactions: service requests (5 types), blotter, health appointments, community reports, My Transactions | **Built; run `php artisan test` to verify** |
 | 5 | Announcements, activities (+ registration, attendance), infrastructure projects, Freedom Wall, Super Admin content overview | **Built; run `php artisan test` to verify** |
 | 6 | Volunteer and rewards | Planned |
-| 7 | Real dashboards and analytics | Planned |
-| 8 | Full testing and demo preparation | Planned |
+| 7 | Real dashboards and analytics | **Built; run `php artisan test` to verify** |
+| 8 | Full testing and demo preparation | **Built; see `DEMO_GUIDE.md`** |
 
 ## Current state of the pages
 
@@ -24,7 +24,11 @@ Also working with real data (Phase 4): service requests, blotter, health appoint
 
 Also working with real data (Phase 5): announcements, activities and event registration, infrastructure projects, Freedom Wall, Super Admin content overview and dashboard counts.
 
-Still static mockups (no data saved): the Admin dashboard, Admin Inter-Barangay Coordination and Barangay Network pages.
+Also working with real data (Phase 7): the Barangay Admin, Resident and Super Admin dashboards (live counters, action queue, monthly trend, status breakdown, average response time, recent activity), all scoped to the signed-in user's barangay.
+
+Phase 8: dashboard, route-smoke and demo-seeder tests; `php artisan db:seed --class=DemoSeeder` for demo data; `DEMO_GUIDE.md` (walkthrough and checklist).
+
+Still static mockups (no data saved): Admin Inter-Barangay Coordination and Barangay Network pages. Phase 6 (Volunteer and Rewards) was skipped on purpose.
 
 ## Design decisions
 

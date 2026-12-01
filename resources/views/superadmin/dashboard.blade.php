@@ -58,6 +58,20 @@
     </div>
 @endif
 
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+    <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+        <h3 class="font-bold text-brand-navy">Transactions per Month</h3>
+        <p class="text-xs text-gray-400 mb-5">{{ $selected ? $selected->name : 'All barangays' }}, last 6 months.</p>
+        @include('partials.trend-chart', ['trend' => $trend, 'title' => 'Transactions per month'])
+    </div>
+    <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+        <h3 class="font-bold text-brand-navy mb-4">Where Everything Stands</h3>
+        @include('partials.bar-list', ['items' => $breakdown, 'colors' => ['Waiting' => 'bg-yellow-400', 'In process' => 'bg-blue-500', 'Done' => 'bg-brand-teal', 'Closed' => 'bg-gray-400']])
+        <h3 class="font-bold text-brand-navy mt-6 mb-4">By Type</h3>
+        @include('partials.bar-list', ['items' => collect($byType)->mapWithKeys(fn ($t) => [$t['label'] => $t['total']])->all()])
+    </div>
+</div>
+
 <div class="bg-white rounded-2xl border border-gray-100 shadow-sm mb-8 overflow-x-auto">
     <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
         <h3 class="font-bold text-brand-navy">Barangays</h3>
