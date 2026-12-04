@@ -30,9 +30,7 @@
         <div class="flex items-center gap-6">
             <!-- Profile Section (initial letter until residents can upload a photo) -->
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-full bg-brand-teal text-white flex items-center justify-center font-bold shadow-sm ring-2 ring-brand-teal/30" aria-hidden="true">
-                    {{ strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
-                </div>
+                @include('partials.avatar', ['user' => auth()->user(), 'class' => 'w-9 h-9 font-bold shadow-sm ring-2 ring-brand-teal/30'])
                 <div>
                     <p class="text-sm font-bold text-brand-navy leading-none">{{ auth()->user()->name }}</p>
                     <p class="text-[10px] text-brand-teal font-bold mt-1 uppercase tracking-wider">{{ auth()->user()->isYouth() ? 'Youth / SK' : 'Resident' }} · {{ auth()->user()->barangay?->name }}</p>

@@ -30,10 +30,7 @@
         <div class="flex items-center gap-6">
             <!-- Profile Section (initial letter until residents can upload a photo) -->
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-full bg-brand-teal text-white flex items-center justify-center font-bold shadow-sm ring-2 ring-brand-teal/30" aria-hidden="true">
-                    <?php echo e(strtoupper(mb_substr(auth()->user()->name, 0, 1))); ?>
-
-                </div>
+                <?php echo $__env->make('partials.avatar', ['user' => auth()->user(), 'class' => 'w-9 h-9 font-bold shadow-sm ring-2 ring-brand-teal/30'], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
                 <div>
                     <p class="text-sm font-bold text-brand-navy leading-none"><?php echo e(auth()->user()->name); ?></p>
                     <p class="text-[10px] text-brand-teal font-bold mt-1 uppercase tracking-wider"><?php echo e(auth()->user()->isYouth() ? 'Youth / SK' : 'Resident'); ?> · <?php echo e(auth()->user()->barangay?->name); ?></p>

@@ -10,7 +10,7 @@
     <!-- Left Column: User Card & Settings -->
     <div class="space-y-6">
         <div class="bg-surface-card p-6 rounded-2xl border border-gray-100 shadow-sm text-center space-y-4">
-            <div class="w-28 h-28 mx-auto rounded-full bg-brand-teal text-white flex items-center justify-center font-extrabold text-5xl border-4 border-teal-50 shadow-inner">{{ $user->initial() }}</div>
+            @include('partials.avatar', ['user' => $user, 'class' => 'w-28 h-28 mx-auto font-extrabold text-5xl border-4 border-teal-50 shadow-inner'])
             <div>
                 <h3 class="font-extrabold text-brand-navy text-lg">{{ $user->name }}</h3>
                 <span class="bg-teal-50 text-brand-teal px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider mt-1 inline-block">{{ $user->roleLabel() }}</span>

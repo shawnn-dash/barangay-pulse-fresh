@@ -28,7 +28,9 @@ Also working with real data (Phase 7): the Barangay Admin, Resident and Super Ad
 
 Phase 8: dashboard, route-smoke and demo-seeder tests; `php artisan db:seed --class=DemoSeeder` for demo data; `DEMO_GUIDE.md` (walkthrough and checklist).
 
-Still static mockups (no data saved): Admin Inter-Barangay Coordination and Barangay Network pages. Phase 6 (Volunteer and Rewards) was skipped on purpose.
+Inter-barangay (built after Phase 8): **Barangay Network** is a real directory plus public profile of every other active barangay (published announcements, open events, projects, contacts; never residents or transactions). **Inter-Barangay** is a real coordination desk: requests (information, resource sharing, joint activity, assistance) with accept / decline / complete / cancel and a two-way conversation. A barangay only ever sees requests it sent or received.
+
+Nothing in the admin area is a static mockup any more. Phase 6 (Volunteer and Rewards) was skipped on purpose.
 
 ## Design decisions
 
@@ -40,4 +42,11 @@ Still static mockups (no data saved): Admin Inter-Barangay Coordination and Bara
 
 ## Known gaps to schedule
 
-Email verification, Terms and Privacy pages, profile photo upload, file-upload hardening (Phase 4/5), custom 403/404/429 pages, forced password change on first admin login.
+Done (Dec 2026):
+- Custom 403/404/419/429/500/503 pages (`resources/views/errors`, inline CSS so they work even if assets are missing).
+- Terms of Service and Privacy Policy pages (`/terms`, `/privacy`) with a required, server-validated consent checkbox on registration. The text is a school-project template; have the barangay review it before real use.
+- Profile photo upload/remove for every role (private disk, re-encoded to a 320px square JPEG, served only to the owner, their barangay admins and the Super Admin; initial letter when none).
+- File-upload hardening: report attachments and banners are now re-encoded (EXIF/GPS stripped, max 1600px), with a pixel-dimension cap against decompression bombs (`App\Support\ImageStore`).
+- Forced password change: already enforced for admins created by the Super Admin or a barangay admin; `php artisan admin:create --require-change` now does the same for console-created admins.
+
+Still open: **email verification** (needs a mail provider; would also block demo accounts, and residents are already verified by their barangay).

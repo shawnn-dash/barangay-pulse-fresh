@@ -59,26 +59,6 @@
                 <h2 class="text-3xl font-bold text-brand-navy mb-2">Create Account</h2>
                 <p class="text-gray-500 text-sm mb-6">Create a resident account to get started.</p>
                 
-<!-- Role Selection -->
-<div class="grid grid-cols-2 gap-4 mb-6">
-    <!-- Resident Card (Active) -->
-    <div class="border-2 border-brand-teal bg-teal-50 rounded-lg p-4 text-center cursor-default">
-        <div class="flex justify-center mb-2">
-            <svg class="w-6 h-6 text-brand-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-        </div>
-        <h4 class="font-bold text-brand-navy text-sm">Resident</h4>
-        <p class="text-[10px] text-gray-500 mt-1">Access services and updates</p>
-    </div>
-    
-    <!-- Barangay Admin Card (Link to Admin Register) -->
-    <a href="/admin/login" class="border border-gray-200 hover:border-brand-teal rounded-lg p-4 text-center cursor-pointer transition block">
-        <div class="flex justify-center mb-2">
-            <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-        </div>
-        <h4 class="font-bold text-brand-navy text-sm">Barangay Admin</h4>
-        <p class="text-[10px] text-gray-500 mt-1">Admin sign in</p>
-    </a>
-</div>
                 <form action="<?php echo e(route('resident.register')); ?>" method="POST" class="space-y-4" data-auth-form>
                     <?php echo csrf_field(); ?>
                     <?php if($errors->any()): ?><div class="p-3 rounded bg-red-50 text-red-700 text-sm" role="alert">Please correct the highlighted fields below.</div><?php endif; ?>
@@ -169,11 +149,21 @@ unset($__errorArgs, $__bag); ?>
                         </div>
                     </div>
 
-                    <div class="flex items-center mt-4">
-                        <input type="checkbox" required class="w-4 h-4 text-brand-teal border-gray-300 rounded focus:ring-brand-teal">
-                        <label class="ml-2 text-xs text-gray-600">
-                            I agree to the <a href="#" class="text-brand-teal font-bold">Terms of Service</a> and <a href="#" class="text-brand-teal font-bold">Privacy Policy</a>
-                        </label>
+                    <div class="mt-4">
+                        <div class="flex items-start">
+                            <input type="checkbox" name="accept_terms" id="accept_terms" value="1" required <?php if(old('accept_terms')): echo 'checked'; endif; ?> class="mt-0.5 w-4 h-4 text-brand-teal border-gray-300 rounded focus:ring-brand-teal">
+                            <label for="accept_terms" class="ml-2 text-xs text-gray-600">
+                                I agree to the <a href="<?php echo e(route('legal.terms')); ?>" target="_blank" rel="noopener" class="text-brand-teal font-bold">Terms of Service</a> and <a href="<?php echo e(route('legal.privacy')); ?>" target="_blank" rel="noopener" class="text-brand-teal font-bold">Privacy Policy</a>
+                            </label>
+                        </div>
+                        <?php $__errorArgs = ['accept_terms'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?><p class="text-xs text-red-700 mt-1"><?php echo e($message); ?></p><?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
                     </div>
 
                     <button type="submit" class="w-full flex justify-center items-center gap-2 bg-brand-teal hover:bg-brand-tealHover text-white font-bold py-3 rounded-lg transition-all duration-200 shadow-sm mt-4">

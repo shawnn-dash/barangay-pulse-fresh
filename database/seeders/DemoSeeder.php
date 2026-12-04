@@ -9,6 +9,8 @@ use App\Models\Announcement;
 use App\Models\Barangay;
 use App\Models\BlotterReport;
 use App\Models\CommunityReport;
+use App\Models\CoordinationMessage;
+use App\Models\CoordinationRequest;
 use App\Models\FeedbackPost;
 use App\Models\FeedbackReply;
 use App\Models\FeedbackReport;
@@ -38,6 +40,9 @@ class DemoSeeder extends Seeder
     private string $password;
 
     private array $accounts = [];
+
+    /** @var array<int, array{0: Barangay, 1: User}> */
+    private array $desks = [];
 
     private const BARANGAYS = [
         ['name' => 'Barangay Mabini', 'code' => 'DEMO-MAB', 'slug' => 'mabini', 'address' => 'Mabini Street, Poblacion'],
@@ -75,12 +80,78 @@ class DemoSeeder extends Seeder
             foreach (self::BARANGAYS as $i => $config) {
                 $this->seedBarangay($config, $i);
             }
+
+            $this->seedCoordination();
         });
 
         $this->command?->info('Demo data created. Sign in with these accounts (shared password shown below, once):');
         $this->command?->table(['Role', 'Email', 'Barangay'], $this->accounts);
         $this->command?->warn('Password for every demo account: '.$this->password);
         $this->command?->line('Super Admin and Barangay Admins sign in at /admin/login, residents at /.');
+    }
+
+    /** Four conversations between the two demo barangays, in different states, so the Inter-Barangay desk has life. */
+    private function seedCoordination(): void
+    {
+        if (count($this->desks) < 2) {
+            return;
+        }
+
+        [[$mabini, $mabiniAdmin], [$sanRoque, $sanRoqueAdmin]] = $this->desks;
+
+        // [from, fromAdmin, to, toAdmin, type, priority, subject, body, status, age in days, [[who(0 from|1 to), text], ...]]
+        $threads = [
+            [$mabini, $mabiniAdmin, $sanRoque, $sanRoqueAdmin, 'resource', 'normal', 'Borrow your water truck for the Saturday clean-up',
+                'Good day! Our clean-up drive is this Saturday and our truck is under repair. May we borrow your water truck from 6 AM to noon? We will shoulder the fuel.',
+                'accepted', 3, [[1, 'Yes, you can use it. Please pick it up Friday afternoon at our barangay hall.'], [0, 'Thank you! We will send our driver at 3 PM on Friday.']]],
+            [$sanRoque, $sanRoqueAdmin, $mabini, $mabiniAdmin, 'joint_activity', 'normal', 'Joint Christmas feeding program',
+                'We would like to hold a feeding program for children from both barangays on December 20 at the Mabini covered court. Can your team co-host and help with volunteers?',
+                'pending', 1, []],
+            [$mabini, $mabiniAdmin, $sanRoque, $sanRoqueAdmin, 'information', 'normal', 'Share your dengue fogging schedule',
+                'We are planning our own fogging activity. Could you share how you schedule it per purok and which supplier you use?',
+                'completed', 20, [[1, 'We fog every 2 weeks per purok, starting with the areas that had cases. The supplier details are in the attached note we will hand over in person.'], [0, 'Very helpful, thank you. Marking this as completed.']]],
+            [$sanRoque, $sanRoqueAdmin, $mabini, $mabiniAdmin, 'assistance', 'urgent', 'Extra tents for the flood evacuation centre',
+                'Heavy rain flooded Purok 3. We need 6 tents for the evacuation centre until tomorrow.',
+                'declined', 8, [[1, 'Sorry, all of our tents are already out for our own evacuation centre. Please try the municipal DRRMO.']]],
+        ];
+
+        foreach ($threads as [$from, $fromAdmin, $to, $toAdmin, $type, $priority, $subject, $body, $status, $age, $replies]) {
+            $created = now()->subDays($age)->subHours(random_int(0, 5));
+
+            $request = new CoordinationRequest(['type' => $type, 'priority' => $priority, 'subject' => $subject, 'body' => $body]);
+            $request->forceFill([
+                'reference_no' => CoordinationRequest::newReference(), 'from_barangay_id' => $from->id, 'to_barangay_id' => $to->id,
+                'created_by' => $fromAdmin->id, 'status' => 'pending', 'last_message_barangay_id' => $from->id,
+                'last_message_at' => $created, 'created_at' => $created, 'updated_at' => $created,
+            ])->save();
+
+            $at = $created->copy();
+            $say = function (User $user, string $text, bool $system = false) use ($request, &$at) {
+                $at = $at->copy()->addMinutes(random_int(20, 240));
+                $message = new CoordinationMessage(['body' => $text]);
+                $message->forceFill(['coordination_request_id' => $request->id, 'user_id' => $user->id, 'barangay_id' => $user->barangay_id, 'is_system' => $system, 'created_at' => $at, 'updated_at' => $at])->save();
+                $request->forceFill(['last_message_barangay_id' => $user->barangay_id, 'last_message_at' => $at])->save();
+            };
+
+            if ($status !== 'pending') {
+                $verb = ['accepted' => 'accepted this request', 'completed' => 'accepted this request', 'declined' => 'declined this request'][$status];
+                $request->forceFill(['status' => $status === 'completed' ? 'accepted' : $status, 'responded_by' => $toAdmin->id, 'responded_at' => $created->copy()->addHours(3)])->save();
+                $say($toAdmin, $toAdmin->name.' ('.$to->name.') '.$verb.'.', true);
+            }
+
+            foreach ($replies as [$who, $text]) {
+                $say($who === 0 ? $fromAdmin : $toAdmin, $text);
+            }
+
+            if ($status === 'completed') {
+                $request->forceFill(['status' => 'completed', 'closed_at' => $at->copy()->addMinutes(5)])->save();
+                $say($fromAdmin, $fromAdmin->name.' ('.$from->name.') marked this request as completed.', true);
+            } elseif ($status === 'declined') {
+                $request->forceFill(['closed_at' => $at])->save();
+            }
+
+            ActivityLog::record('coordination.sent', "Sent request {$request->reference_no} to {$to->name}: {$subject}", $request, $from->id, $fromAdmin->id);
+        }
     }
 
     private function seedBarangay(array $config, int $index): void
@@ -94,6 +165,7 @@ class DemoSeeder extends Seeder
 
         $admin = $this->makeUser('Admin '.Str::after($config['name'], 'Barangay '), 'admin.'.$config['slug'].self::DOMAIN, User::ROLE_ADMIN, $barangay, 'verified');
         $this->accounts[] = ['Barangay Admin', $admin->email, $barangay->name];
+        $this->desks[] = [$barangay, $admin];
 
         // The first barangay is the "busy" one for the demo; the second is smaller to show data isolation.
         $residents = [];

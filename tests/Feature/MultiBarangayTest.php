@@ -321,7 +321,7 @@ class MultiBarangayTest extends TestCase
 
         $payload = [
             'name' => 'Juan', 'email' => 'juan@example.test', 'phone' => '09171234567',
-            'password' => self::PASSWORD, 'password_confirmation' => self::PASSWORD,
+            'password' => self::PASSWORD, 'password_confirmation' => self::PASSWORD, 'accept_terms' => '1',
         ];
 
         $this->post('/register', $payload + ['barangay_id' => $inactive->id])->assertSessionHasErrors('barangay_id');
@@ -339,7 +339,7 @@ class MultiBarangayTest extends TestCase
 
         $this->post('/register', [
             'name' => 'Juan', 'email' => 'juan@example.test', 'phone' => '09171234567', 'role' => 'youth',
-            'barangay_id' => $barangay->id, 'password' => self::PASSWORD, 'password_confirmation' => self::PASSWORD,
+            'barangay_id' => $barangay->id, 'password' => self::PASSWORD, 'password_confirmation' => self::PASSWORD, 'accept_terms' => '1',
         ]);
 
         $this->assertSame('resident', User::firstOrFail()->role);

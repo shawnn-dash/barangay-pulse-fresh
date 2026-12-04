@@ -20,7 +20,7 @@
 
     <div class="space-y-6">
         <div class="bg-surface-card p-6 rounded-2xl border border-gray-100 shadow-sm text-center space-y-3">
-            <div class="w-20 h-20 mx-auto rounded-full bg-brand-teal text-white flex items-center justify-center font-bold text-3xl ring-2 ring-brand-teal/30">{{ $user->initial() }}</div>
+            @include('partials.avatar', ['user' => $user, 'class' => 'w-20 h-20 mx-auto font-bold text-3xl ring-2 ring-brand-teal/30'])
             <div>
                 <h4 class="font-extrabold text-brand-navy text-base">{{ $user->name }}</h4>
                 <p class="text-xs text-gray-500 font-medium">{{ $user->roleLabel() }}</p>

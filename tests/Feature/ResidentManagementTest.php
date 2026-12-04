@@ -172,7 +172,7 @@ class ResidentManagementTest extends TestCase
     {
         $this->post('/register', [
             'name' => 'Newly Registered', 'email' => 'new@example.test', 'phone' => '09171234567',
-            'barangay_id' => $this->a->id, 'password' => self::PASSWORD, 'password_confirmation' => self::PASSWORD,
+            'barangay_id' => $this->a->id, 'password' => self::PASSWORD, 'password_confirmation' => self::PASSWORD, 'accept_terms' => '1',
         ])->assertRedirect('/');
 
         $this->actingAs($this->adminA)->get('/admin/residents?status=pending')->assertSee('Newly Registered');

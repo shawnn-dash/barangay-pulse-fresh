@@ -157,6 +157,7 @@
         <div class="bg-surface-card p-6 rounded-2xl border border-gray-100 shadow-sm">
             <h3 class="font-bold text-brand-navy text-base mb-4">Community Content</h3>
             <dl class="space-y-2 text-sm">
+                <div class="flex justify-between"><dt class="text-gray-500"><a href="<?php echo e(route('admin.coordination.index')); ?>" class="hover:underline">Inter-barangay replies due</a></dt><dd class="font-bold <?php echo e($counts['coordination_waiting'] > 0 ? 'text-red-600' : 'text-brand-navy'); ?>"><?php echo e($counts['coordination_waiting']); ?></dd></div>
                 <div class="flex justify-between"><dt class="text-gray-500">Published announcements</dt><dd class="font-bold text-brand-navy"><?php echo e($counts['announcements']); ?></dd></div>
                 <div class="flex justify-between"><dt class="text-gray-500">Ongoing projects</dt><dd class="font-bold text-brand-navy"><?php echo e($counts['active_projects']); ?></dd></div>
                 <div class="flex justify-between"><dt class="text-gray-500">Open Freedom Wall concerns</dt><dd class="font-bold text-brand-navy"><?php echo e($counts['open_feedback']); ?></dd></div>

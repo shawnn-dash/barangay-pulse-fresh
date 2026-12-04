@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\Announcement;
 use App\Models\BlotterReport;
 use App\Models\CommunityReport;
+use App\Models\CoordinationRequest;
 use App\Models\FeedbackPost;
 use App\Models\FeedbackReport;
 use App\Models\HealthAppointment;
@@ -82,6 +83,10 @@ class BarangayAnalytics
             'active_projects' => self::scoped(Project::query()->published()->where('phase', 'ongoing'), $barangayId)->count(),
             'open_feedback' => self::scoped(FeedbackPost::query()->where('is_hidden', false)->where('status', 'open'), $barangayId)->count(),
             'flagged_posts' => self::flaggedPosts($barangayId),
+            // Inter-barangay conversations that wait for this barangay (platform-wide: all open ones).
+            'coordination_waiting' => $barangayId === null
+                ? CoordinationRequest::query()->whereIn('status', CoordinationRequest::OPEN)->count()
+                : CoordinationRequest::query()->needingReply($barangayId)->count(),
         ];
     }
 

@@ -32,6 +32,7 @@ class AuthenticationTest extends TestCase
             'barangay_id' => $this->barangay->id,
             'password' => self::PASSWORD,
             'password_confirmation' => self::PASSWORD,
+            'accept_terms' => '1',
         ], $overrides);
     }
 

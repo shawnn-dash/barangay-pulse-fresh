@@ -9,7 +9,7 @@
             <h2 class="text-2xl font-extrabold mt-2">My Administrator Profile</h2>
             <p class="text-xs text-gray-300">Manage your personal information and password.</p>
         </div>
-        <div class="w-16 h-16 rounded-full bg-brand-teal text-white flex items-center justify-center font-extrabold text-2xl border-2 border-white">{{ $user->initial() }}</div>
+        @include('partials.avatar', ['user' => $user, 'class' => 'w-16 h-16 font-extrabold text-2xl border-2 border-white'])
     </div>
 
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">

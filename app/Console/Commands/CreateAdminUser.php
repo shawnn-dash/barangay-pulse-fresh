@@ -20,7 +20,8 @@ class CreateAdminUser extends Command
         {email : Email address of the Barangay Admin}
         {--barangay= : Code of the (active) barangay the admin manages, e.g. BRG00001}
         {--name= : Full name (asked interactively if omitted)}
-        {--promote : Promote an EXISTING user to Barangay Admin without changing their password}';
+        {--promote : Promote an EXISTING user to Barangay Admin without changing their password}
+        {--require-change : Make the new admin choose their own password at first login (use when you set it for someone else)}';
 
     protected $description = 'Securely create a Barangay Admin (or promote an existing user). Passwords are prompted, never passed as arguments.';
 
@@ -101,6 +102,7 @@ class CreateAdminUser extends Command
         $user->barangay_id = $barangay->id;
         $user->is_approved = true;
         $user->is_active = true;
+        $user->must_change_password = (bool) $this->option('require-change');
         $user->save();
 
         ActivityLog::record('admin.created', "Console: created Barangay Admin {$email} for {$barangay->name}.", $user, $barangay->id);

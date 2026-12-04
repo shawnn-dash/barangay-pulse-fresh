@@ -30,11 +30,12 @@ php artisan db:seed --class=DemoSeeder   # adds sample data; refuses to run in p
 4. **Data isolation:** sign in as `admin.sanroque@demo.test`. It sees only San Roque's numbers. Try `/admin/residents/<id of a Mabini resident>`: it answers 404.
 5. **Role protection:** while signed in as a resident, open `/admin/dashboard`. It answers 403.
 6. **Super Admin:** platform totals, filter by barangay, Activity Logs, Content overview.
-7. **Pending resident** (`noel.castillo.mabini@demo.test`): can browse, but submitting is blocked until an admin verifies them.
+7. **Inter-barangay:** as `admin.mabini@demo.test` open **Barangay Network**, view San Roque's public profile and **Send a request** (e.g. borrow chairs). Sign in as `admin.sanroque@demo.test` in a second browser: the sidebar badge shows the new request. Accept it, chat, then mark it completed. Open `/admin/inter-barangay/<id of a request between other barangays>` to show the 404.
+8. **Pending resident** (`noel.castillo.mabini@demo.test`): can browse, but submitting is blocked until an admin verifies them.
 
 ## 3. Pre-demo checklist
 
-- [ ] `php artisan test` is all green (335 tests at the time of writing).
+- [ ] `php artisan test` is all green (364 tests at the time of writing).
 - [ ] `npm run build` was run after the last change (the pages need the compiled CSS).
 - [ ] `.env` has `APP_DEBUG=false` for the demo and `APP_ENV=local`.
 - [ ] Demo data loaded and the password written down.
@@ -44,12 +45,12 @@ php artisan db:seed --class=DemoSeeder   # adds sample data; refuses to run in p
 
 ## 4. Known limits (say these before the panel asks)
 
-Volunteer and Rewards (phase 6), the Inter-Barangay and Barangay Network pages (still static mockups), email verification,
+Volunteer and Rewards (phase 6), email verification (the barangay verifies residents instead), no live push notifications for inter-barangay messages (the page and badge update on reload),
 Terms and Privacy pages, profile photos, custom 403/404/429 pages, and the notification bell (decorative).
 
 ## 5. What the tests cover
 
-`php artisan test` runs 335 tests: authentication and roles, multi-barangay isolation, resident records, every transaction
+`php artisan test` runs 364 tests: authentication and roles, multi-barangay isolation, resident records, every transaction
 module and its status rules, announcements, activities, projects, the Freedom Wall, password reset, the three dashboards
-(correct numbers, correct scoping), a **route smoke test** (every page, for every kind of visitor, must never crash and
+(correct numbers, correct scoping), the Barangay Network and Inter-Barangay privacy and workflow rules, a **route smoke test** (every page, for every kind of visitor, must never crash and
 never open another role's area) and the demo seeder.

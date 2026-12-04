@@ -1,7 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\CoordinationController as AdminCoordinationController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\NetworkController as AdminNetworkController;
 use App\Http\Controllers\Admin\ResidentController as AdminResidentController;
 use App\Http\Controllers\Admin\ManageActivitiesController;
 use App\Http\Controllers\Admin\ManageAnnouncementsController;
@@ -12,6 +14,7 @@ use App\Http\Controllers\Admin\ManageProjectsController;
 use App\Http\Controllers\Admin\ManageReportsController;
 use App\Http\Controllers\Admin\ManageServiceRequestsController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\Resident\ActivityController as ResidentActivityController;
 use App\Http\Controllers\Resident\AnnouncementController as ResidentAnnouncementController;
 use App\Http\Controllers\Resident\BlotterController as ResidentBlotterController;
@@ -37,6 +40,11 @@ use App\Http\Controllers\SuperAdmin\ResidentController as SuperAdminResidentCont
 // ==========================================
 // Guest-only pages. Already-signed-in users are redirected to the dashboard
 // for their role (see redirectUsersTo() in bootstrap/app.php).
+// Public legal pages (readable without an account, linked from registration).
+Route::get('/avatars/{user}', [AvatarController::class, 'show'])->whereNumber('user')->middleware('auth')->name('avatar.show');
+Route::view('/terms', 'legal.terms')->name('legal.terms');
+Route::view('/privacy', 'legal.privacy')->name('legal.privacy');
+
 Route::middleware('guest')->group(function () {
     // Resident login
     Route::view('/', 'auth.login')->name('login');
@@ -140,6 +148,8 @@ Route::prefix('resident')->middleware(['auth', 'role:resident,youth', 'password.
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('resident.profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->middleware('throttle:20,1')->name('resident.profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:6,1')->name('resident.profile.password');
+    Route::post('/profile/photo', [AvatarController::class, 'update'])->middleware('throttle:10,1')->name('resident.profile.photo');
+    Route::delete('/profile/photo', [AvatarController::class, 'destroy'])->name('resident.profile.photo.destroy');
     
 });
 
@@ -220,21 +230,26 @@ Route::prefix('admin')->middleware(['auth', 'role:admin', 'password.changed'])->
     Route::get('/infrastructure/{id}', [ManageProjectsController::class, 'show'])->whereNumber('id')->name('admin.infrastructure.show');
     Route::post('/infrastructure/{id}/updates', [ManageProjectsController::class, 'storeUpdate'])->whereNumber('id')->name('admin.infrastructure.updates');
 
-    // 9. Inter-Barangay
-    Route::get('/inter-barangay', function () { 
-        return view('admin.inter-barangay'); 
-    });
+    // 9. Inter-Barangay coordination desk
+    //    (a barangay sees only the requests it sent or received; see CoordinationController)
+    Route::get('/inter-barangay', [AdminCoordinationController::class, 'index'])->name('admin.coordination.index');
+    Route::get('/inter-barangay/create', [AdminCoordinationController::class, 'create'])->name('admin.coordination.create');
+    Route::post('/inter-barangay', [AdminCoordinationController::class, 'store'])->middleware('throttle:20,1')->name('admin.coordination.store');
+    Route::get('/inter-barangay/{id}', [AdminCoordinationController::class, 'show'])->whereNumber('id')->name('admin.coordination.show');
+    Route::post('/inter-barangay/{id}/messages', [AdminCoordinationController::class, 'message'])->whereNumber('id')->middleware('throttle:30,1')->name('admin.coordination.message');
+    Route::post('/inter-barangay/{id}/{action}', [AdminCoordinationController::class, 'transition'])->whereNumber('id')->whereIn('action', array_keys(\App\Models\CoordinationRequest::ACTIONS))->middleware('throttle:30,1')->name('admin.coordination.transition');
 
-    // 10. Barangay Network
-    Route::get('/network', function () { 
-        return view('admin.network'); 
-    });
+    // 10. Barangay Network: directory and public profiles of the other barangays (read-only)
+    Route::get('/network', [AdminNetworkController::class, 'index'])->name('admin.network.index');
+    Route::get('/network/{barangay}', [AdminNetworkController::class, 'show'])->whereNumber('barangay')->name('admin.network.show');
 
 // My Profile & Edit Profile
     Route::get('/profile', [ProfileController::class, 'show'])->name('admin.profile');
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('admin.profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->middleware('throttle:20,1')->name('admin.profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:6,1')->name('admin.profile.password');
+    Route::post('/profile/photo', [AvatarController::class, 'update'])->middleware('throttle:10,1')->name('admin.profile.photo');
+    Route::delete('/profile/photo', [AvatarController::class, 'destroy'])->name('admin.profile.photo.destroy');
     
 });
 
@@ -266,4 +281,6 @@ Route::prefix('superadmin')->name('superadmin.')->middleware(['auth', 'role:supe
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
     Route::put('/profile', [ProfileController::class, 'update'])->middleware('throttle:20,1')->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:6,1')->name('profile.password');
+    Route::post('/profile/photo', [AvatarController::class, 'update'])->middleware('throttle:10,1')->name('profile.photo');
+    Route::delete('/profile/photo', [AvatarController::class, 'destroy'])->name('profile.photo.destroy');
 });

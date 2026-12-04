@@ -12,6 +12,33 @@
     </div>
 @endif
 
+@php
+    $photoPrefix = $user->isSuperAdmin() ? 'superadmin.profile.photo' : ($user->isAdmin() ? 'admin.profile.photo' : 'resident.profile.photo');
+@endphp
+<!-- Profile photo -->
+<div class="bg-surface-card p-8 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+    <div class="flex items-center gap-4">
+        @include('partials.avatar', ['user' => $user, 'class' => 'w-16 h-16 font-extrabold text-2xl shrink-0'])
+        <div>
+            <h3 class="font-bold text-brand-navy text-sm">Profile photo</h3>
+            <p class="text-[11px] text-gray-400">JPG, PNG or WebP, up to 2 MB. Without a photo, the first letter of your name is shown.</p>
+        </div>
+    </div>
+    <form action="{{ route($photoPrefix) }}" method="POST" enctype="multipart/form-data" class="flex flex-wrap items-center gap-3" data-auth-form>
+        @csrf
+        <input type="file" name="photo" id="photo" accept="image/jpeg,image/png,image/webp" required class="text-xs text-gray-600 file:mr-3 file:rounded-xl file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-xs file:font-bold file:text-gray-700">
+        <button type="submit" class="bg-brand-teal hover:bg-brand-tealHover text-white font-bold text-xs px-4 py-2.5 rounded-xl">Upload photo</button>
+    </form>
+    @error('photo')<p class="text-xs text-red-700" role="alert">{{ $message }}</p>@enderror
+    @if($user->avatar_path)
+        <form action="{{ route($photoPrefix.'.destroy') }}" method="POST">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="text-xs font-bold text-red-700 hover:underline">Remove photo</button>
+        </form>
+    @endif
+</div>
+
 <!-- Personal information -->
 <div class="bg-surface-card p-8 rounded-2xl border border-gray-100 shadow-sm space-y-6">
     <div class="flex items-center gap-3 pb-4 border-b border-gray-100">

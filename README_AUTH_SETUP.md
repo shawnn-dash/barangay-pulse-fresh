@@ -120,7 +120,13 @@ and replies are soft-deleted.
 * The numbers come from `App\Support\BarangayAnalytics`. Charts are plain HTML/CSS (no chart library).
 * **Demo data:** `php artisan db:seed --class=DemoSeeder` (local only). See `DEMO_GUIDE.md`.
 
+## Inter-Barangay and Barangay Network
+
+* **Barangay Network** (`/admin/network`): directory of the other *active* barangays with public counts, search, and a public profile per barangay (`/admin/network/{id}`). Only already-published, resident-facing content is shown (announcements for everyone, open upcoming events, published projects, contact details). Residents, transactions, drafts, purok-/youth-targeted posts and the Freedom Wall are never exposed.
+* **Inter-Barangay** (`/admin/inter-barangay`): Incoming / Outgoing requests. Types: information, resource sharing, joint activity, assistance (normal or urgent). The receiving admin accepts or declines; either side marks an accepted request completed; the sender can cancel; both talk in a conversation. A badge in the sidebar and a row on the dashboard show how many conversations wait for your reply.
+* **Rules (enforced on the server):** a barangay can only see and act on requests it sent or received (anyone else gets 404); the sender is always the signed-in admin's own barangay; only the receiver can accept/decline, only the sender can cancel; finished requests are closed for good; nothing is deleted; every action is written to the activity log. New tables: `coordination_requests`, `coordination_messages` (migration `2026_12_01_000001`, additive).
+
 ## What is NOT built yet
 
-Volunteer & Rewards (hours, certificates, points), the Inter-Barangay / Barangay Network pages,
+Volunteer & Rewards (hours, certificates, points),
 project progress photos, email notifications, printable certificates, Terms & Privacy pages. See `PROJECT_PLAN.md`.

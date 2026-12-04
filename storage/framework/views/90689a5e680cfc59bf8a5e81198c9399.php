@@ -12,6 +12,40 @@
     </div>
 <?php endif; ?>
 
+<?php
+    $photoPrefix = $user->isSuperAdmin() ? 'superadmin.profile.photo' : ($user->isAdmin() ? 'admin.profile.photo' : 'resident.profile.photo');
+?>
+<!-- Profile photo -->
+<div class="bg-surface-card p-8 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+    <div class="flex items-center gap-4">
+        <?php echo $__env->make('partials.avatar', ['user' => $user, 'class' => 'w-16 h-16 font-extrabold text-2xl shrink-0'], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+        <div>
+            <h3 class="font-bold text-brand-navy text-sm">Profile photo</h3>
+            <p class="text-[11px] text-gray-400">JPG, PNG or WebP, up to 2 MB. Without a photo, the first letter of your name is shown.</p>
+        </div>
+    </div>
+    <form action="<?php echo e(route($photoPrefix)); ?>" method="POST" enctype="multipart/form-data" class="flex flex-wrap items-center gap-3" data-auth-form>
+        <?php echo csrf_field(); ?>
+        <input type="file" name="photo" id="photo" accept="image/jpeg,image/png,image/webp" required class="text-xs text-gray-600 file:mr-3 file:rounded-xl file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-xs file:font-bold file:text-gray-700">
+        <button type="submit" class="bg-brand-teal hover:bg-brand-tealHover text-white font-bold text-xs px-4 py-2.5 rounded-xl">Upload photo</button>
+    </form>
+    <?php $__errorArgs = ['photo'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?><p class="text-xs text-red-700" role="alert"><?php echo e($message); ?></p><?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+    <?php if($user->avatar_path): ?>
+        <form action="<?php echo e(route($photoPrefix.'.destroy')); ?>" method="POST">
+            <?php echo csrf_field(); ?>
+            <?php echo method_field('DELETE'); ?>
+            <button type="submit" class="text-xs font-bold text-red-700 hover:underline">Remove photo</button>
+        </form>
+    <?php endif; ?>
+</div>
+
 <!-- Personal information -->
 <div class="bg-surface-card p-8 rounded-2xl border border-gray-100 shadow-sm space-y-6">
     <div class="flex items-center gap-3 pb-4 border-b border-gray-100">

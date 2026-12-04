@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Resident;
 
+use App\Support\ImageStore;
 use App\Models\CommunityReport;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -50,7 +51,7 @@ class CommunityReportController extends TransactionController
             'description' => ['required', 'string', 'min:10', 'max:3000'],
             'location' => ['required', 'string', 'max:255'],
             // Photos only (SVG is rejected by `image`), real MIME type checked, 2 MB max.
-            'attachment' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'attachment' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=6000,max_height=6000'],
         ];
     }
 
@@ -59,6 +60,7 @@ class CommunityReportController extends TransactionController
         return [
             'attachment.image' => 'The attachment must be a photo (JPG, PNG or WebP).',
             'attachment.mimes' => 'The attachment must be a JPG, PNG or WebP photo.',
+            'attachment.dimensions' => 'The photo is too large in pixels. Please use one under 6000 x 6000.',
             'attachment.max' => 'The photo may not be larger than 2 MB.',
         ];
     }
@@ -66,12 +68,11 @@ class CommunityReportController extends TransactionController
     protected function beforeSave(Model $record, Request $request, array $data): void
     {
         if ($request->hasFile('attachment')) {
-            if ($record->attachment_path) {
-                Storage::disk('local')->delete($record->attachment_path);
-            }
-
-            // Private disk + random file name: the original name and path are never exposed.
-            $record->attachment_path = $request->file('attachment')->store('community-reports', 'local');
+            // Re-encoded (EXIF/GPS stripped, size capped), private disk, random file name:
+            // the original file, its name and its path are never kept or exposed.
+            $new = ImageStore::store($request->file('attachment'), 'community-reports', 1600, 'attachment');
+            ImageStore::delete($record->attachment_path);
+            $record->attachment_path = $new;
         }
     }
 

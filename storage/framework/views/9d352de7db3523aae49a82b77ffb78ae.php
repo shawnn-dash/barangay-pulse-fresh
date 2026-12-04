@@ -18,7 +18,7 @@
 
     <div class="space-y-6">
         <div class="bg-surface-card p-6 rounded-2xl border border-gray-100 shadow-sm text-center space-y-3">
-            <div class="w-20 h-20 mx-auto rounded-full bg-brand-teal text-white flex items-center justify-center font-bold text-3xl ring-2 ring-brand-teal/30"><?php echo e($user->initial()); ?></div>
+            <?php echo $__env->make('partials.avatar', ['user' => $user, 'class' => 'w-20 h-20 mx-auto font-bold text-3xl ring-2 ring-brand-teal/30'], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
             <div>
                 <h4 class="font-extrabold text-brand-navy text-base"><?php echo e($user->name); ?></h4>
                 <p class="text-xs text-gray-500 font-medium"><?php echo e($user->roleLabel()); ?></p>

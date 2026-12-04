@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\ImageStore;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use Illuminate\Contracts\View\View;
@@ -79,7 +80,7 @@ abstract class ManagesContent extends Controller
 
     protected static function bannerRules(): array
     {
-        return ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'];
+        return ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=6000,max_height=6000'];
     }
 
     protected function bannerMessages(): array
@@ -87,6 +88,7 @@ abstract class ManagesContent extends Controller
         return [
             'banner.image' => 'The banner must be a photo (JPG, PNG or WebP).',
             'banner.mimes' => 'The banner must be a JPG, PNG or WebP photo.',
+            'banner.dimensions' => 'The banner is too large in pixels. Please use one under 6000 x 6000.',
             'banner.max' => 'The banner may not be larger than 2 MB.',
         ];
     }
@@ -254,10 +256,8 @@ abstract class ManagesContent extends Controller
             return;
         }
 
-        if ($record->banner_path) {
-            Storage::disk('local')->delete($record->banner_path);
-        }
-
-        $record->banner_path = $request->file('banner')->store('banners', 'local');
+        $new = ImageStore::store($request->file('banner'), 'banners', 1600, 'banner');
+        ImageStore::delete($record->banner_path);
+        $record->banner_path = $new;
     }
 }

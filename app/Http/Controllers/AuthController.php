@@ -49,8 +49,10 @@ class AuthController extends Controller
                 Rule::exists('barangays', 'id')->where('status', Barangay::STATUS_ACTIVE),
             ],
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
+            'accept_terms' => ['accepted'],
         ], [
             'email.unique' => 'An account with this email address already exists.',
+            'accept_terms.accepted' => 'You must agree to the Terms of Service and Privacy Policy to register.',
             'phone.regex' => 'Please enter a valid mobile number.',
             'barangay_id.required' => 'Please select your barangay.',
             'barangay_id.exists' => 'The selected barangay is not available for registration.',

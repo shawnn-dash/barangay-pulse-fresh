@@ -3,182 +3,104 @@
 @section('title', 'Inter-Barangay Coordination')
 
 @section('content')
-<!-- Top Banner -->
-<div class="bg-brand-navy p-8 rounded-2xl text-white space-y-2 shadow-sm mb-8 flex flex-col md:flex-row justify-between items-start md:items-center">
-    <div>
-        <span class="text-[10px] font-bold text-teal-400 uppercase tracking-wider">Management</span>
-        <h2 class="text-2xl font-extrabold mt-1">Inter-Barangay Coordination</h2>
-        <p class="text-xs text-gray-300 mt-1 max-w-xl">Streamline communication, resource sharing, and collaborative initiatives with neighboring barangays.</p>
-    </div>
-    <div class="mt-4 md:mt-0 text-right">
-        <p class="text-xs text-teal-300 font-bold italic">"Ugnayan para sa patuloy na pag-unlad."</p>
-    </div>
-</div>
+@php
+    $tabs = ['incoming' => 'Incoming', 'outgoing' => 'Outgoing'];
+    $filters = ['open' => 'Open', 'completed' => 'Completed', 'declined' => 'Declined', 'cancelled' => 'Cancelled', 'all' => 'All'];
+@endphp
+<div class="space-y-6">
 
-<div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
-    
-    <!-- Left Column: Requests List & Active Thread -->
-    <div class="xl:col-span-2 space-y-6">
-        
-        <!-- Tabs & Filter -->
-        <div class="bg-surface-card p-6 rounded-2xl border border-gray-100 shadow-sm space-y-6">
-            <div class="flex flex-col sm:flex-row justify-between items-center border-b border-gray-100 pb-4 gap-4">
-                <div class="flex gap-6 text-xs font-bold">
-                    <button class="text-brand-teal border-b-2 border-brand-teal pb-4 -mb-4">INCOMING REQUESTS (3)</button>
-                    <button class="text-gray-400 hover:text-brand-navy pb-4 -mb-4 transition">OUTGOING REQUESTS</button>
-                </div>
-                <input type="text" placeholder="Filter by Barangay" class="bg-gray-50 border border-gray-200 text-xs font-bold text-gray-700 rounded-xl px-4 py-2 outline-none w-full sm:w-auto">
-            </div>
-
-            <!-- Requests Table -->
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="border-b border-gray-100 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-                            <th class="pb-3">From Barangay</th>
-                            <th class="pb-3">Request Type</th>
-                            <th class="pb-3">Date</th>
-                            <th class="pb-3">Status</th>
-                            <th class="pb-3 text-right">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-50 text-xs">
-                        <!-- Active Item -->
-                        <tr class="bg-teal-50/20 hover:bg-teal-50/30 transition">
-                            <td class="py-4">
-                                <p class="font-bold text-brand-navy">Barangay San Antonio</p>
-                                <p class="text-[9px] text-gray-400">Official: Hon. Reyes</p>
-                            </td>
-                            <td class="py-4"><span class="bg-blue-100 text-blue-800 text-[9px] font-bold px-2.5 py-0.5 rounded-full">RESOURCE SHARING</span></td>
-                            <td class="py-4 text-gray-500">Oct 24, 2023</td>
-                            <td class="py-4"><span class="bg-amber-100 text-amber-800 text-[9px] font-bold px-2.5 py-0.5 rounded-full">PENDING REVIEW</span></td>
-                            <td class="py-4 text-right space-x-1">
-                                <button class="bg-brand-teal text-white font-bold px-3 py-1.5 rounded-xl text-xs shadow-sm">Accept</button>
-                                <button class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold px-3 py-1.5 rounded-xl text-xs">Reply</button>
-                            </td>
-                        </tr>
-                        <tr class="hover:bg-gray-50/50 transition">
-                            <td class="py-4">
-                                <p class="font-bold text-brand-navy">Barangay Poblacion</p>
-                                <p class="text-[9px] text-gray-400">Official: Hon. Garcia</p>
-                            </td>
-                            <td class="py-4"><span class="bg-purple-100 text-purple-800 text-[9px] font-bold px-2.5 py-0.5 rounded-full">JOINT ACTIVITY</span></td>
-                            <td class="py-4 text-gray-500">Oct 22, 2023</td>
-                            <td class="py-4"><span class="bg-green-100 text-green-800 text-[9px] font-bold px-2.5 py-0.5 rounded-full">ACCEPTED</span></td>
-                            <td class="py-4 text-right"><a href="#" class="text-xs font-bold text-brand-teal hover:underline">View Conversation</a></td>
-                        </tr>
-                        <tr class="hover:bg-gray-50/50 transition">
-                            <td class="py-4">
-                                <p class="font-bold text-brand-navy">Barangay Santa Maria</p>
-                                <p class="text-[9px] text-gray-400">Official: Hon. Santos</p>
-                            </td>
-                            <td class="py-4"><span class="bg-amber-100 text-amber-800 text-[9px] font-bold px-2.5 py-0.5 rounded-full">INFO REQUEST</span></td>
-                            <td class="py-4 text-gray-500">Oct 20, 2023</td>
-                            <td class="py-4"><span class="bg-red-100 text-red-800 text-[9px] font-bold px-2.5 py-0.5 rounded-full">DECLINED</span></td>
-                            <td class="py-4 text-right"><button class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold px-3 py-1.5 rounded-xl text-xs">Details</button></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-extrabold text-brand-navy">Inter-Barangay Coordination</h2>
+            <p class="text-sm text-gray-500">Ask other barangays for information, resources or help, and answer the requests they send you.</p>
         </div>
-
-        <!-- Conversation Box -->
-        <div class="bg-surface-card p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
-            <div class="flex justify-between items-center border-b border-gray-100 pb-3">
-                <h3 class="font-bold text-brand-navy text-sm">💬 Conversation: Waste Management Collaboration</h3>
-                <span class="text-[10px] text-gray-400">Barangay San Antonio • Oct 24, 2023</span>
-            </div>
-            
-            <div class="p-4 bg-gray-50 rounded-xl border border-gray-100 space-y-2">
-                <div class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-full bg-brand-teal text-white font-bold text-[10px] flex items-center justify-center">SA</span>
-                    <span class="font-bold text-xs text-brand-navy">Barangay San Antonio Council</span>
-                </div>
-                <p class="text-xs text-gray-700 leading-relaxed">
-                    Greetings! We are requesting for the temporary use of your garbage compactor truck for our upcoming Purok Clean-up drive this weekend.
-                </p>
-            </div>
-
-            <!-- Reply Input -->
-            <div class="flex gap-2 pt-2">
-                <input type="text" placeholder="Type your reply here..." class="flex-1 bg-gray-50 border border-gray-200 text-xs font-medium text-gray-700 rounded-xl p-3 outline-none">
-                <button class="bg-brand-navy hover:bg-slate-800 text-white font-bold px-5 py-3 rounded-xl text-xs shadow-sm transition">Send Reply</button>
-            </div>
+        <div class="flex gap-3 shrink-0">
+            <a href="{{ route('admin.network.index') }}" class="bg-gray-100 hover:bg-gray-200 text-brand-navy font-bold text-sm px-4 py-2.5 rounded-xl transition">Browse barangays</a>
+            <a href="{{ route('admin.coordination.create') }}" class="bg-brand-teal hover:bg-brand-tealHover text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-sm transition">New request</a>
         </div>
-
     </div>
 
-    <!-- Right Column: New Request Form & Stats -->
-    <div class="space-y-6">
-        
-        <!-- New Coordination Request Form -->
-        <div class="bg-surface-card p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
-            <h3 class="font-bold text-brand-navy text-base flex items-center gap-2">
-                <span>✈️</span> New Coordination Request
-            </h3>
-            
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Recipient Barangay</label>
-                    <select class="w-full bg-gray-50 border border-gray-200 text-xs font-bold text-gray-700 rounded-xl p-3 outline-none">
-                        <option>Select Barangay</option>
-                        <option>Barangay San Antonio</option>
-                        <option>Barangay Poblacion</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Request Type</label>
-                    <select class="w-full bg-gray-50 border border-gray-200 text-xs font-bold text-gray-700 rounded-xl p-3 outline-none">
-                        <option>Resource Sharing</option>
-                        <option>Joint Activity</option>
-                        <option>Information Request</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Subject</label>
-                    <input type="text" placeholder="Short description" class="w-full bg-gray-50 border border-gray-200 text-xs font-medium text-gray-700 rounded-xl p-3 outline-none">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Message</label>
-                    <textarea rows="3" placeholder="Details of your request..." class="w-full bg-gray-50 border border-gray-200 text-xs font-medium text-gray-700 rounded-xl p-3 outline-none resize-none"></textarea>
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Attachment</label>
-                    <div class="border-2 border-dashed border-gray-200 rounded-xl p-4 text-center bg-gray-50 text-xs text-gray-500 font-bold">
-                        📁 Click to upload documents
+    <!-- Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        @foreach ([['Sent', $stats['sent']], ['Received', $stats['received']], ['Open conversations', $stats['open']], ['Completed', $stats['completed']]] as [$label, $value])
+            <div class="bg-surface-card p-5 rounded-2xl border border-gray-100 shadow-sm">
+                <p class="text-3xl font-black text-brand-navy">{{ $value }}</p>
+                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-1">{{ $label }}</p>
+            </div>
+        @endforeach
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div class="xl:col-span-2 bg-surface-card rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+
+            <!-- Tabs -->
+            <div class="flex border-b border-gray-100 bg-white">
+                @foreach ($tabs as $key => $label)
+                    <a href="{{ route('admin.coordination.index', ['tab' => $key, 'status' => $filter]) }}"
+                       class="px-6 py-4 text-xs font-bold uppercase tracking-wider border-b-2 {{ $tab === $key ? 'border-brand-teal text-brand-teal' : 'border-transparent text-gray-400 hover:text-gray-600' }}">
+                        {{ $label }} @if ($waiting[$key] > 0)<span class="ml-1 bg-red-500 text-white rounded-full px-2 py-0.5 text-[10px]">{{ $waiting[$key] }}</span>@endif
+                    </a>
+                @endforeach
+            </div>
+
+            <!-- Filters -->
+            <div class="flex flex-wrap gap-2 px-6 py-3 bg-gray-50 border-b border-gray-100">
+                @foreach ($filters as $key => $label)
+                    <a href="{{ route('admin.coordination.index', ['tab' => $tab, 'status' => $key]) }}"
+                       class="text-xs font-bold px-3 py-1 rounded-full {{ $filter === $key ? 'bg-brand-navy text-white' : 'bg-white text-gray-500 border border-gray-200 hover:bg-gray-100' }}">{{ $label }}</a>
+                @endforeach
+            </div>
+
+            <!-- List -->
+            <div class="divide-y divide-gray-100">
+                @forelse ($requests as $r)
+                    @php $other = $tab === 'incoming' ? $r->fromBarangay : $r->toBarangay; $mine = $r->needsReplyFrom($me); @endphp
+                    <a href="{{ route('admin.coordination.show', $r->id) }}" class="flex items-start gap-4 px-6 py-4 hover:bg-gray-50 transition">
+                        <div class="w-10 h-10 rounded-xl bg-brand-navy text-white font-extrabold flex items-center justify-center shrink-0">{{ strtoupper(mb_substr(\Illuminate\Support\Str::after($other->name, 'Barangay '), 0, 1)) }}</div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <p class="font-bold text-brand-navy text-sm truncate">{{ $r->subject }}</p>
+                                @if ($r->priority === 'urgent')<span class="text-[10px] font-bold bg-red-100 text-red-700 px-2 py-0.5 rounded-full uppercase">Urgent</span>@endif
+                            </div>
+                            <p class="text-xs text-gray-500 mt-0.5">{{ $tab === 'incoming' ? 'From' : 'To' }} {{ $other->name }} · {{ \App\Models\CoordinationRequest::TYPES[$r->type] ?? $r->type }} · {{ $r->reference_no }}</p>
+                            <p class="text-[11px] text-gray-400 mt-0.5">Last activity {{ $r->last_message_at?->diffForHumans() ?? $r->created_at->diffForHumans() }}</p>
+                        </div>
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                            @include('admin.coordination._status', ['status' => $r->status])
+                            @if ($mine)<span class="text-[10px] font-bold text-red-600">Needs your reply</span>@endif
+                        </div>
+                    </a>
+                @empty
+                    <div class="px-6 py-14 text-center">
+                        <p class="font-bold text-brand-navy">{{ $tab === 'incoming' ? 'No incoming requests here.' : 'No outgoing requests here.' }}</p>
+                        <p class="text-sm text-gray-500 mt-1">{{ $tab === 'outgoing' ? 'Send your first request to another barangay.' : 'Requests other barangays send you will appear here.' }}</p>
+                        @if ($tab === 'outgoing')<a href="{{ route('admin.coordination.create') }}" class="inline-block mt-4 bg-brand-teal text-white font-bold text-xs px-4 py-2 rounded-xl">New request</a>@endif
                     </div>
-                </div>
+                @endforelse
+            </div>
 
-                <button class="w-full bg-brand-teal hover:bg-brand-tealHover text-white font-bold py-3 rounded-xl text-xs shadow-sm transition">
-                    Send Coordination Request
-                </button>
+            @if ($requests->hasPages())<div class="px-6 py-4 border-t border-gray-100">{{ $requests->links() }}</div>@endif
+        </div>
+
+        <!-- Side -->
+        <div class="space-y-6">
+            <div class="bg-surface-card p-6 rounded-2xl border border-gray-100 shadow-sm">
+                <h3 class="font-bold text-brand-navy mb-3">How it works</h3>
+                <ol class="space-y-3 text-sm text-gray-600 list-decimal list-inside">
+                    <li>Pick a barangay and send a request.</li>
+                    <li>Their admin <strong>accepts</strong> or <strong>declines</strong> it.</li>
+                    <li>Talk it through in the conversation.</li>
+                    <li>Either side marks it <strong>completed</strong>.</li>
+                </ol>
+                <p class="text-xs text-gray-400 mt-4">{{ $partners }} other active {{ \Illuminate\Support\Str::plural('barangay', $partners) }} can be reached from here.</p>
+            </div>
+            <div class="bg-surface-card p-6 rounded-2xl border border-gray-100 shadow-sm">
+                <h3 class="font-bold text-brand-navy mb-3">Request types</h3>
+                <ul class="space-y-2 text-sm text-gray-600">
+                    @foreach (\App\Models\CoordinationRequest::TYPES as $label)<li>&bull; {{ $label }}</li>@endforeach
+                </ul>
             </div>
         </div>
-
-        <!-- Stats -->
-        <div class="bg-surface-card p-6 rounded-2xl border border-gray-100 shadow-sm">
-            <h3 class="font-bold text-brand-navy text-sm mb-4">Inter-Barangay Stats</h3>
-            <div class="grid grid-cols-2 gap-4 text-center">
-                <div class="p-4 bg-gray-50 rounded-xl border border-gray-100">
-                    <p class="text-2xl font-extrabold text-brand-navy">24</p>
-                    <p class="text-[9px] font-bold text-gray-400 uppercase tracking-wider mt-1">Requests This Month</p>
-                </div>
-                <div class="p-4 bg-teal-50/50 rounded-xl border border-teal-100">
-                    <p class="text-2xl font-extrabold text-brand-teal">85%</p>
-                    <p class="text-[9px] font-bold text-gray-400 uppercase tracking-wider mt-1">Acceptance Rate</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Best Practice Tip -->
-        <div class="bg-brand-navy p-6 rounded-2xl text-white space-y-2 shadow-sm">
-            <h4 class="font-bold text-xs uppercase tracking-wider text-teal-400">💡 Best Practice</h4>
-            <p class="text-[11px] text-gray-300 leading-relaxed">
-                Joint Activities (like inter-barangay sports or clean-ups) require approval from both Barangay Councils. Ensure you attach the official resolution for faster processing.
-            </p>
-        </div>
-
     </div>
-
 </div>
 @endsection

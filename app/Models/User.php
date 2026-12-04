@@ -172,4 +172,12 @@ class User extends Authenticatable
     {
         return strtoupper(mb_substr((string) $this->name, 0, 1));
     }
+
+    /** URL of the profile photo (served by a policy-checked route), or null when there is none. */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_path
+            ? route('avatar.show', $this->id).'?v='.substr(md5($this->avatar_path), 0, 8)
+            : null;
+    }
 }

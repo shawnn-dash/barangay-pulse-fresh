@@ -30,9 +30,7 @@
         <div class="flex items-center gap-6">
             <!-- Admin Profile Section -->
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-full bg-brand-teal text-white flex items-center justify-center font-bold shadow-sm ring-2 ring-brand-teal/30">
-                    {{ strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
-                </div>
+                @include('partials.avatar', ['user' => auth()->user(), 'class' => 'w-9 h-9 font-bold shadow-sm ring-2 ring-brand-teal/30'])
                 <div>
                     <p class="text-sm font-bold text-brand-navy leading-none">{{ auth()->user()->name }}</p>
                     <p class="text-[10px] text-brand-teal font-bold mt-1 uppercase tracking-wider">Admin · {{ auth()->user()->barangay?->name }}</p>
@@ -104,13 +102,17 @@
                 </a>
                 
                 <!-- Inter-Barangay -->
-                <a href="/admin/inter-barangay" class="flex items-center px-4 py-2.5 rounded-lg transition {{ request()->is('admin/inter-barangay') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
+                <a href="/admin/inter-barangay" class="flex items-center px-4 py-2.5 rounded-lg transition {{ request()->is('admin/inter-barangay*') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
                     Inter-Barangay
+                    @php $coordinationWaiting = \App\Models\CoordinationRequest::query()->needingReply((int) auth()->user()->barangay_id)->count(); @endphp
+                    @if ($coordinationWaiting > 0)
+                        <span class="ml-auto bg-red-500 text-white text-[10px] font-bold rounded-full px-2 py-0.5" title="Conversations waiting for your reply">{{ $coordinationWaiting }}</span>
+                    @endif
                 </a>
                 
                 <!-- Barangay Network -->
-                <a href="/admin/network" class="flex items-center px-4 py-2.5 rounded-lg transition {{ request()->is('admin/network') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
+                <a href="/admin/network" class="flex items-center px-4 py-2.5 rounded-lg transition {{ request()->is('admin/network*') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
                     Barangay Network
                 </a>

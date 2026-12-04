@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Barangay;
 use App\Models\BlotterReport;
+use App\Models\CoordinationRequest;
 use App\Models\ServiceRequest;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
@@ -35,6 +36,19 @@ class DemoSeederTest extends TestCase
             $this->assertNotNull($admin->barangay_id);
         }
         $this->assertGreaterThan(40, ServiceRequest::count() + BlotterReport::count());
+    }
+
+    public function test_it_creates_inter_barangay_conversations_in_every_state(): void
+    {
+        $this->seed(DemoSeeder::class);
+
+        $this->assertSame(4, CoordinationRequest::count());
+        $this->assertEqualsCanonicalizing(['accepted', 'pending', 'completed', 'declined'], CoordinationRequest::pluck('status')->all());
+        $this->assertSame(2, CoordinationRequest::whereColumn('from_barangay_id', '!=', 'to_barangay_id')->where('from_barangay_id', Barangay::where('code', 'DEMO-MAB')->value('id'))->count());
+
+        $mabini = User::where('email', 'admin.mabini@demo.test')->first();
+        $this->actingAs($mabini)->get('/admin/inter-barangay?tab=incoming')->assertOk()->assertSee('Joint Christmas feeding program')->assertSee('Needs your reply');
+        $this->actingAs($mabini)->get('/admin/network')->assertOk()->assertSee('Barangay San Roque');
     }
 
     public function test_passwords_are_hashed_and_random_unless_configured(): void
@@ -76,7 +90,12 @@ class DemoSeederTest extends TestCase
         $sanroque = Barangay::where('code', 'DEMO-SRQ')->first();
 
         $adminM = User::where('email', 'admin.mabini@demo.test')->first();
-        $this->actingAs($adminM)->get('/admin/dashboard')->assertOk()->assertSee('Barangay Mabini')->assertDontSee('Barangay San Roque');
+        // Mabini's dashboard may now mention San Roque in its own log ("Sent request ... to Barangay San Roque"),
+        // so check the data instead of the name: every figure and every log line must belong to Mabini.
+        $dashboard = $this->actingAs($adminM)->get('/admin/dashboard')->assertOk()->assertSee('Barangay Mabini');
+        $this->assertEquals(\App\Support\BarangayAnalytics::counts($mabini->id), $dashboard->viewData('counts'));
+        $this->assertTrue($dashboard->viewData('activity')->isNotEmpty());
+        $this->assertTrue($dashboard->viewData('activity')->every(fn ($log) => $log->barangay_id === $mabini->id));
 
         $this->actingAs(User::where('email', 'maria.santos.sanroque@demo.test')->first())->get('/resident/dashboard')->assertOk()->assertSee('Barangay San Roque');
         $this->actingAs(User::where('email', 'superadmin@demo.test')->first())->get('/superadmin/dashboard')->assertOk()->assertSee('Barangay Mabini')->assertSee('Barangay San Roque');
