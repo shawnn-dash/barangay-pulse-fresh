@@ -11,12 +11,17 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+   
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureRole::class,
             'password.changed' => \App\Http\Middleware\EnsurePasswordChanged::class,
             'resident.verified' => \App\Http\Middleware\EnsureResidentVerified::class,
         ]);
+
+    // Keep your existing redirects below.
 
         // Unauthenticated visitors of a protected URL are sent to the matching login page.
         $middleware->redirectGuestsTo(
