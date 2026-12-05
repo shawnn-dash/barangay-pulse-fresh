@@ -75,7 +75,7 @@
                             <tr class="hover:bg-gray-50 transition">
                                 <td class="px-4 py-4 font-bold text-brand-navy whitespace-nowrap">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-8 h-8 rounded-full bg-gray-200 font-bold flex items-center justify-center text-xs shrink-0">{{ strtoupper(mb_substr($item->applicant, 0, 1)) }}</div>
+                                        @if($item->applicant_user)@include('partials.avatar', ['user' => $item->applicant_user, 'class' => 'w-8 h-8 text-xs font-bold shrink-0'])@else<div class="w-8 h-8 rounded-full bg-gray-200 font-bold flex items-center justify-center text-xs shrink-0">{{ strtoupper(mb_substr($item->applicant, 0, 1)) }}</div>@endif
                                         {{ $item->applicant }}
                                     </div>
                                 </td>

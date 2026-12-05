@@ -26,6 +26,7 @@ use App\Http\Controllers\Resident\ServiceRequestController as ResidentServiceReq
 use App\Http\Controllers\Resident\ProjectController as ResidentProjectController;
 use App\Http\Controllers\Resident\TransactionsController as ResidentTransactionsController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SuperAdmin\ActivityLogController;
@@ -41,6 +42,7 @@ use App\Http\Controllers\SuperAdmin\ResidentController as SuperAdminResidentCont
 // Guest-only pages. Already-signed-in users are redirected to the dashboard
 // for their role (see redirectUsersTo() in bootstrap/app.php).
 // Public legal pages (readable without an account, linked from registration).
+Route::get('/notifications/summary', [NotificationController::class, 'summary'])->middleware(['auth', 'throttle:notifications'])->name('notifications.summary');
 Route::get('/avatars/{user}', [AvatarController::class, 'show'])->whereNumber('user')->middleware('auth')->name('avatar.show');
 Route::view('/terms', 'legal.terms')->name('legal.terms');
 Route::view('/privacy', 'legal.privacy')->name('legal.privacy');

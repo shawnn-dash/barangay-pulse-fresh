@@ -50,6 +50,9 @@
                     <a href="{{ route($routeName) }}" class="flex items-center px-4 py-2.5 rounded-lg transition {{ request()->is($pattern) ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
                         <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $icon }}"></path></svg>
                         {{ $label }}
+                        @if(in_array($routeName, ['superadmin.residents.index', 'superadmin.content.index'], true))
+                            @include('partials.nav-badge', ['section' => $routeName === 'superadmin.residents.index' ? 'residents' : 'content'])
+                        @endif
                     </a>
                 @endforeach
 
@@ -76,5 +79,6 @@
             @yield('content')
         </main>
     </div>
+    @include('partials.live-notifications')
 </body>
 </html>

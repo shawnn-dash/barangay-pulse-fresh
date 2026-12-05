@@ -38,7 +38,7 @@
                     <tbody class="divide-y divide-gray-50 text-xs">
                         @forelse($registrations as $r)
                             <tr>
-                                <td class="px-6 py-4"><p class="font-bold text-brand-navy">{{ $r->user->name }}</p><p class="text-[10px] text-gray-400">{{ $r->user->phone ?: 'No phone' }}@if($r->user->purok) · {{ $r->user->purok }}@endif @if($r->user->isYouth()) · Youth / SK @endif</p></td>
+                                <td class="px-6 py-4"><div class="flex items-center gap-3">@include('partials.avatar', ['user' => $r->user, 'class' => 'w-8 h-8 text-xs font-bold shrink-0'])<div><p class="font-bold text-brand-navy">{{ $r->user->name }}</p><p class="text-[10px] text-gray-400">{{ $r->user->phone ?: 'No phone' }}@if($r->user->purok) · {{ $r->user->purok }}@endif @if($r->user->isYouth()) · Youth / SK @endif</p></div></div></td>
                                 <td class="px-6 py-4 text-gray-600">{{ $r->reference_no }}</td>
                                 <td class="px-6 py-4 text-gray-500 whitespace-nowrap">{{ $r->created_at->format('M j, g:i A') }}</td>
                                 <td class="px-6 py-4">@include('transactions._badge', ['status' => $r->status])</td>

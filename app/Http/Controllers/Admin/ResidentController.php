@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\Notifier;
+
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ResidentRequest;
 use App\Models\ActivityLog;
@@ -155,6 +157,7 @@ class ResidentController extends Controller
             $resident->save();
 
             ActivityLog::record('resident.verified', "Verified resident {$resident->email}.", $resident, $admin->barangay_id);
+            Notifier::send([$resident->id], 'profile', 'Your account is verified', 'You can now submit requests, reports and appointments.', '/resident/profile', (int) $admin->barangay_id);
         });
 
         return back()->with('status', "{$resident->name} is now verified.");
@@ -178,6 +181,7 @@ class ResidentController extends Controller
             $resident->save();
 
             ActivityLog::record('resident.correction_requested', "Requested correction from {$resident->email}.", $resident, $admin->barangay_id);
+            Notifier::send([$resident->id], 'profile', 'Please correct your details', $data['note'], '/resident/profile/edit', (int) $admin->barangay_id);
         });
 
         return back()->with('status', 'Correction requested. The resident will see your note.');

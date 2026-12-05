@@ -45,8 +45,15 @@ Nothing in the admin area is a static mockup any more. Phase 6 (Volunteer and Re
 Done (Dec 2026):
 - Custom 403/404/419/429/500/503 pages (`resources/views/errors`, inline CSS so they work even if assets are missing).
 - Terms of Service and Privacy Policy pages (`/terms`, `/privacy`) with a required, server-validated consent checkbox on registration. The text is a school-project template; have the barangay review it before real use.
-- Profile photo upload/remove for every role (private disk, re-encoded to a 320px square JPEG, served only to the owner, their barangay admins and the Super Admin; initial letter when none).
+- Profile photo upload/remove for every role (private disk, re-encoded to a 320px square JPEG, served only to signed-in people of the same barangay, to admins of other barangays (Inter-Barangay) and to the Super Admin; initial letter when none). Photos now show everywhere a person appears: Freedom Wall posts and replies (never on anonymous posts), admin resident records, request pages, activity participants, Inter-Barangay conversations and the Super Admin lists.
 - File-upload hardening: report attachments and banners are now re-encoded (EXIF/GPS stripped, max 1600px), with a pixel-dimension cap against decompression bombs (`App\Support\ImageStore`).
 - Forced password change: already enforced for admins created by the Super Admin or a barangay admin; `php artisan admin:create --require-change` now does the same for console-created admins.
 
 Still open: **email verification** (needs a mail provider; would also block demo accounts, and residents are already verified by their barangay).
+
+### Live notifications (Dec 2026)
+- Red numbers on the sidebar items for residents, barangay admins and the Super Admin, plus a small pop-up when something new arrives while a page is open. The page asks `/notifications/summary` every ~20 seconds (paused while the tab is hidden), so it needs no paid service or websocket server.
+- Residents are told when: an admin changes the status of their request, blotter, appointment or report; an announcement, activity or infrastructure project is published (or a project gets a progress update, or an event is cancelled); someone replies to their Freedom Wall post, or the barangay answers, changes the status of or hides it; their account is verified or a correction is requested.
+- Barangay admins are told when: a resident submits a request/report/blotter/appointment, registers or updates their details, posts on the Freedom Wall or reports a post, or another barangay sends a request, message or status change (Inter-Barangay).
+- The Super Admin is told when a resident registers or a Freedom Wall post is reported.
+- Opening the section (or the exact record) clears its number. Everything is scoped on the server to the recipient's own account and barangay (`App\Support\Notifier`, table `user_notifications`).

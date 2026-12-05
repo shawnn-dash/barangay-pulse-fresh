@@ -16,7 +16,7 @@
         <div class="bg-surface-card p-6 rounded-2xl border border-gray-100 shadow-sm space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-100">
                 <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-full bg-brand-teal text-white flex items-center justify-center font-bold">{{ $record->user->initial() }}</div>
+                    @include('partials.avatar', ['user' => $record->user, 'class' => 'w-11 h-11 font-bold'])
                     <div>
                         <p class="font-bold text-brand-navy text-sm">{{ $record->user->name }}</p>
                         <p class="text-[11px] text-gray-400">{{ $record->user->phone ?: 'No phone' }} · {{ $record->user->email }}@if($record->user->purok) · {{ $record->user->purok }}@endif</p>

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Resident;
 
+use App\Support\Notifier;
+
 use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
@@ -89,6 +91,8 @@ abstract class TransactionController extends Controller
 
             return $record;
         });
+
+        Notifier::transactionSubmitted($record, $user);
 
         return redirect()->route("resident.{$this->name()}.show", $record->reference_no)
             ->with('status', "Submitted successfully. Your reference number is {$record->reference_no}.");

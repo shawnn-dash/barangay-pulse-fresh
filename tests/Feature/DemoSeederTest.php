@@ -51,6 +51,19 @@ class DemoSeederTest extends TestCase
         $this->actingAs($mabini)->get('/admin/network')->assertOk()->assertSee('Barangay San Roque');
     }
 
+    public function test_it_leaves_a_few_unread_notifications_but_not_one_per_record(): void
+    {
+        $this->seed(DemoSeeder::class);
+
+        $total = \App\Models\UserNotification::count();
+        $this->assertGreaterThan(0, $total);
+        $this->assertLessThan(60, $total, 'seeding must not fire a notification for every seeded record');
+
+        $mabini = User::where('email', 'admin.mabini@demo.test')->first();
+        $this->assertGreaterThan(0, \App\Models\UserNotification::where('user_id', $mabini->id)->whereNull('read_at')->count());
+        $this->actingAs($mabini)->get('/admin/dashboard')->assertOk()->assertSee('data-nav-badge="services"', false);
+    }
+
     public function test_passwords_are_hashed_and_random_unless_configured(): void
     {
         $this->seed(DemoSeeder::class);

@@ -17,7 +17,7 @@
 <h2>3. Who can see it</h2>
 <ul>
     <li>Only the officials of <strong>your own barangay</strong> can see your records. Other barangays cannot.</li>
-    <li>Other residents see only what you choose to post publicly (for example Freedom Wall posts).</li>
+    <li>Other residents of your barangay see what you choose to post (for example Freedom Wall posts) and your profile photo, if you add one. People outside your barangay cannot see your photo.</li>
     <li>The platform administrator can see accounts for support and oversight.</li>
     <li>We do not sell your data or use it for advertising.</li>
 </ul>

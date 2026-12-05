@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Illuminate\Support\Str;
+
+use App\Support\Notifier;
+
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Barangay;
@@ -30,7 +34,7 @@ class CoordinationController extends Controller
     private function findMine(Request $request, int $id): CoordinationRequest
     {
         return CoordinationRequest::query()->involving($this->myBarangayId($request))
-            ->with(['fromBarangay', 'toBarangay', 'creator:id,name', 'responder:id,name'])
+            ->with(['fromBarangay', 'toBarangay', 'creator:id,name,avatar_path', 'responder:id,name'])
             ->findOrFail($id);
     }
 
@@ -120,6 +124,12 @@ class CoordinationController extends Controller
 
         ActivityLog::record('coordination.sent', "Sent request {$coordination->reference_no} to {$coordination->toBarangay->name}: {$coordination->subject}", $coordination, $me);
 
+        Notifier::send(
+            Notifier::adminsOf((int) $data['to_barangay_id']), 'inter-barangay',
+            'New request from '.$request->user()->barangay->name, $coordination->subject,
+            route('admin.coordination.show', $coordination->id, false), (int) $data['to_barangay_id'],
+        );
+
         return redirect()->route('admin.coordination.show', $coordination->id)->with('status', 'Request sent to '.$coordination->toBarangay->name.'.');
     }
 
@@ -127,7 +137,7 @@ class CoordinationController extends Controller
     {
         $me = $this->myBarangayId($request);
         $coordination = $this->findMine($request, $id);
-        $coordination->load(['messages.author:id,name', 'messages.barangay:id,name']);
+        $coordination->load(['messages.author:id,name,avatar_path', 'messages.barangay:id,name']);
 
         return view('admin.coordination.show', [
             'req' => $coordination,
@@ -150,6 +160,13 @@ class CoordinationController extends Controller
         $data = $request->validate(['body' => ['required', 'string', 'min:2', 'max:2000']], ['body.required' => 'Write a message first.']);
 
         $this->addMessage($coordination, $request, trim($data['body']), false);
+
+        $other = (int) ($coordination->from_barangay_id === $me ? $coordination->to_barangay_id : $coordination->from_barangay_id);
+        Notifier::send(
+            Notifier::adminsOf($other), 'inter-barangay',
+            'New message from '.$request->user()->barangay->name, Str::limit(trim($data['body']), 120),
+            route('admin.coordination.show', $coordination->id, false), $other,
+        );
 
         return redirect()->route('admin.coordination.show', $coordination->id)->withFragment('latest')->with('status', 'Message sent.');
     }
@@ -183,6 +200,13 @@ class CoordinationController extends Controller
         });
 
         ActivityLog::record('coordination.'.$action, ucfirst($verb)." {$coordination->reference_no} ({$coordination->subject}).", $coordination, $me);
+
+        $other = (int) ($coordination->from_barangay_id === $me ? $coordination->to_barangay_id : $coordination->from_barangay_id);
+        Notifier::send(
+            Notifier::adminsOf($other), 'inter-barangay',
+            $request->user()->barangay->name.' '.$verb, $coordination->reference_no.' - '.$coordination->subject,
+            route('admin.coordination.show', $coordination->id, false), $other,
+        );
 
         return redirect()->route('admin.coordination.show', $coordination->id)->with('status', 'Request '.$newStatus.'.');
     }

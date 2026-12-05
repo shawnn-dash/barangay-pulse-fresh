@@ -55,60 +55,66 @@
                 <a href="/admin/residents" class="flex items-center px-4 py-2.5 rounded-lg transition {{ request()->is('admin/residents*') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                     Resident Records
+                @include('partials.nav-badge', ['section' => 'residents'])
                 </a>
                 
                 <!-- Resident Reports -->
                 <a href="/admin/reports" class="flex items-center px-4 py-2.5 rounded-lg transition {{ request()->is('admin/reports*') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
                     Resident Reports
+                @include('partials.nav-badge', ['section' => 'reports'])
                 </a>
                 
                 <!-- Services Request -->
                 <a href="/admin/services" class="flex items-center px-4 py-2.5 rounded-lg transition {{ request()->is('admin/services*') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
                     Services Request
+                @include('partials.nav-badge', ['section' => 'services'])
                 </a>
                 <a href="/admin/blotter" class="flex items-center px-4 py-2.5 rounded-lg transition {{ request()->is('admin/blotter*') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
                     Blotter Reports
+                @include('partials.nav-badge', ['section' => 'blotter'])
                 </a>
                 <a href="/admin/appointments" class="flex items-center px-4 py-2.5 rounded-lg transition {{ request()->is('admin/appointments*') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
                     Health Appointments
+                @include('partials.nav-badge', ['section' => 'appointments'])
                 </a>
                 
                 <!-- Activities -->
                 <a href="/admin/activities" class="flex items-center px-4 py-2.5 rounded-lg transition {{ request()->is('admin/activities*') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                     Activities
+                @include('partials.nav-badge', ['section' => 'activities'])
                 </a>
                 
                 <!-- Infrastructure -->
                 <a href="/admin/infrastructure" class="flex items-center px-4 py-2.5 rounded-lg transition {{ request()->is('admin/infrastructure*') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                     Infrastructure
+                @include('partials.nav-badge', ['section' => 'infrastructure'])
                 </a>
                 
                 <!-- Feedback -->
                 <a href="/admin/feedback" class="flex items-center px-4 py-2.5 rounded-lg transition {{ request()->is('admin/feedback*') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg>
                     Feedback
+                @include('partials.nav-badge', ['section' => 'feedback'])
                 </a>
                 
                 <!-- Announcements -->
                 <a href="/admin/announcements" class="flex items-center px-4 py-2.5 rounded-lg transition {{ request()->is('admin/announcements*') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
                     Announcements
+                @include('partials.nav-badge', ['section' => 'announcements'])
                 </a>
                 
                 <!-- Inter-Barangay -->
                 <a href="/admin/inter-barangay" class="flex items-center px-4 py-2.5 rounded-lg transition {{ request()->is('admin/inter-barangay*') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
                     Inter-Barangay
-                    @php $coordinationWaiting = \App\Models\CoordinationRequest::query()->needingReply((int) auth()->user()->barangay_id)->count(); @endphp
-                    @if ($coordinationWaiting > 0)
-                        <span class="ml-auto bg-red-500 text-white text-[10px] font-bold rounded-full px-2 py-0.5" title="Conversations waiting for your reply">{{ $coordinationWaiting }}</span>
-                    @endif
+                    @include('partials.nav-badge', ['section' => 'inter-barangay'])
                 </a>
                 
                 <!-- Barangay Network -->
@@ -152,5 +158,6 @@
             @yield('content')
         </main>
     </div>
+    @include('partials.live-notifications')
 </body>
 </html>

@@ -41,7 +41,7 @@
                 @forelse($records as $r)
                     <tr class="hover:bg-gray-50/50 transition">
                         <td class="px-6 py-4 font-bold text-brand-navy whitespace-nowrap">{{ $r->reference_no }}</td>
-                        <td class="px-6 py-4"><p class="font-bold text-brand-navy">{{ $r->user->name }}</p>@if($r->user->purok)<p class="text-[10px] text-gray-400">{{ $r->user->purok }}</p>@endif</td>
+                        <td class="px-6 py-4"><div class="flex items-center gap-3">@include('partials.avatar', ['user' => $r->user, 'class' => 'w-8 h-8 text-xs font-bold shrink-0'])<div><p class="font-bold text-brand-navy">{{ $r->user->name }}</p>@if($r->user->purok)<p class="text-[10px] text-gray-400">{{ $r->user->purok }}</p>@endif</div></div></td>
                         <td class="px-6 py-4 text-gray-600 max-w-xs truncate">{{ $r->summary() }}</td>
                         <td class="px-6 py-4 text-gray-500 whitespace-nowrap">{{ $r->created_at->format('M j, Y') }}</td>
                         <td class="px-6 py-4">@include('transactions._badge', ['status' => $r->status])</td>

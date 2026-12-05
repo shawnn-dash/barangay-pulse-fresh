@@ -24,7 +24,7 @@
 <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
     <div class="xl:col-span-2 bg-surface-card p-6 rounded-2xl border border-gray-100 shadow-sm space-y-6">
         <div class="flex items-center gap-4 border-b border-gray-100 pb-4">
-            <div class="w-14 h-14 rounded-full bg-brand-teal text-white flex items-center justify-center font-bold text-xl">{{ $resident->initial() }}</div>
+            @include('partials.avatar', ['user' => $resident, 'class' => 'w-14 h-14 font-bold text-xl'])
             <div>
                 <h3 class="font-extrabold text-brand-navy text-lg">{{ $resident->name }}</h3>
                 <p class="text-xs text-gray-500">{{ $resident->roleLabel() }}</p>

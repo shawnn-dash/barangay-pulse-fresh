@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Notifier;
+
 use App\Models\ActivityLog;
 use App\Models\Barangay;
 use App\Models\User;
@@ -71,6 +73,11 @@ class AuthController extends Controller
         $user->verification_status = User::VERIFICATION_PENDING;
         $user->is_active = true;
         $user->save();
+
+        // Tell the barangay admins (to verify) and the Super Admin that someone registered.
+        $title = 'New resident registered: '.$user->name;
+        Notifier::send(Notifier::adminsOf((int) $user->barangay_id), 'residents', $title, 'Waiting for verification.', route('admin.residents.show', $user->id, false), (int) $user->barangay_id);
+        Notifier::send(Notifier::superAdmins(), 'residents', $title, $user->barangay?->name, route('superadmin.residents.index', [], false), (int) $user->barangay_id);
 
         // Not signed in automatically: the resident logs in on the login page.
         return redirect('/')->with('status', 'Account created successfully. Please log in. Your barangay will verify your details.');

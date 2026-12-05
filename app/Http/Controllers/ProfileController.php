@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Notifier;
+
 use App\Http\Requests\UpdateProfileRequest;
 use App\Models\ActivityLog;
 use App\Models\User;
@@ -59,7 +61,14 @@ class ProfileController extends Controller
             }
         }
 
+        $backToPending = $user->isResidentArea() && $user->isDirty('verification_status')
+            && $user->verification_status === User::VERIFICATION_PENDING;
+
         $user->save();
+
+        if ($backToPending) {
+            Notifier::send(Notifier::adminsOf((int) $user->barangay_id), 'residents', $user->name.' updated their details', 'Waiting for verification again.', route('admin.residents.show', $user->id, false), (int) $user->barangay_id);
+        }
 
         return redirect($user->areaPrefix().'/profile')->with('status', $message);
     }

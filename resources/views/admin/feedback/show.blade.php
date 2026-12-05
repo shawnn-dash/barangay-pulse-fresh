@@ -16,7 +16,7 @@
         <div class="bg-surface-card p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-100">
                 <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-full bg-brand-teal text-white flex items-center justify-center font-bold">{{ $post->author?->initial() }}</div>
+                    @if($post->author)@include('partials.avatar', ['user' => $post->author, 'class' => 'w-11 h-11 font-bold'])@endif
                     <div>
                         <p class="font-bold text-brand-navy text-sm">{{ $post->author?->name }}@if($post->is_anonymous) <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">ANONYMOUS TO RESIDENTS</span>@endif</p>
                         <p class="text-[11px] text-gray-400">{{ $post->author?->phone ?: 'No phone' }}@if($post->author?->purok) · {{ $post->author->purok }}@endif · {{ $post->created_at->format('M j, Y g:i A') }}</p>
@@ -37,9 +37,12 @@
             <h3 class="font-bold text-brand-navy text-sm uppercase tracking-wider">Replies</h3>
             @forelse($post->replies as $reply)
                 <div class="flex justify-between gap-3 text-xs p-3 rounded-xl {{ $reply->is_official ? 'bg-teal-50' : 'bg-gray-50' }}">
-                    <div>
+                    <div class="flex gap-2">
+                        @if($reply->author)@include('partials.avatar', ['user' => $reply->author, 'class' => 'w-7 h-7 text-[10px] font-bold shrink-0'])@endif
+                        <div>
                         <p class="font-bold text-brand-navy">{{ $reply->author?->name }} @if($reply->is_official)<span class="bg-teal-600 text-white text-[9px] font-extrabold px-2 py-0.5 rounded">OFFICIAL</span>@endif <span class="font-normal text-gray-400">· {{ $reply->created_at->format('M j, g:i A') }}</span></p>
                         <p class="text-gray-700 mt-1">{!! nl2br(e($reply->body)) !!}</p>
+                        </div>
                     </div>
                     <form method="POST" action="{{ route('admin.feedback.replies.destroy', [$post->id, $reply->id]) }}" onsubmit="return confirm('Remove this reply?')">@csrf @method('DELETE')<button type="submit" class="text-[10px] font-bold text-red-500 hover:underline">Remove</button></form>
                 </div>

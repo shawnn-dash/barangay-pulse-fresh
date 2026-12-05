@@ -2,6 +2,8 @@
 
 namespace App\Models\Concerns;
 
+use App\Support\Notifier;
+
 use App\Models\Barangay;
 use App\Models\TransactionStatusHistory;
 use App\Models\User;
@@ -119,6 +121,8 @@ trait IsTransaction
         $this->save();
 
         $this->recordStatus($from, $to, $remarks, $admin);
+
+        Notifier::transactionUpdated($this, $to, $admin);
     }
 
     /** The owner cancels their own request. */

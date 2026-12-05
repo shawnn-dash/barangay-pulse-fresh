@@ -21,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'resident.verified' => \App\Http\Middleware\EnsureResidentVerified::class,
         ]);
 
+        // Opening a section clears its red number in the sidebar (live notifications).
+        $middleware->web(append: [\App\Http\Middleware\MarkNotificationsSeen::class]);
+
     // Keep your existing redirects below.
 
         // Unauthenticated visitors of a protected URL are sent to the matching login page.

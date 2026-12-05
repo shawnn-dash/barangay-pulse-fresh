@@ -15,7 +15,9 @@ use App\Policies\FeedbackPolicy;
 use App\Policies\TransactionPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use App\Support\Notifier;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -36,6 +38,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The live-notification poll gets its OWN limiter. (A plain "throttle:N,1" shares one counter per user
+        // with every other plain throttle, so polling would use up the limit of password change, uploads, etc.)
+        RateLimiter::for('notifications', fn ($request) => Limit::perMinute(120)->by('notifications|'.($request->user()?->id ?? $request->ip())));
+
+        // Sidebar red numbers (section => count) for the signed-in user, drawn on first load;
+        // after that the page refreshes them by itself (partials/live-notifications).
+        View::composer(['layouts.app', 'layouts.admin', 'layouts.superadmin'], function ($view) {
+            $user = auth()->user();
+            $view->with('navBadges', $user ? Notifier::badges($user) : []);
+        });
+
         // Short, stable names stored in the polymorphic history/log tables.
         Relation::morphMap([
             'service_request' => ServiceRequest::class,

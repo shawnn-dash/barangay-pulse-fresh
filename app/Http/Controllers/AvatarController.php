@@ -12,8 +12,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Profile photos. Upload and removal only ever touch the signed-in user. The photo is kept on the
- * private disk (re-encoded, metadata stripped) and is served only to the owner, the owner's own
- * barangay admins, and the Super Admin; anyone else gets a 404.
+ * private disk (re-encoded, metadata stripped) and is served only to signed-in people who share the
+ * owner's barangay, to admins of other barangays (Inter-Barangay) and to the Super Admin (see
+ * User::canSeeAvatarOf); anyone else gets a 404.
  */
 class AvatarController extends Controller
 {
@@ -60,9 +61,7 @@ class AvatarController extends Controller
         $viewer = $request->user();
         $owner = User::query()->findOrFail($user);
 
-        $allowed = $viewer->id === $owner->id
-            || $viewer->isSuperAdmin()
-            || ($viewer->isAdmin() && $viewer->barangay_id !== null && $viewer->barangay_id === $owner->barangay_id);
+        $allowed = $viewer->canSeeAvatarOf($owner);
 
         // 404 (not 403) so nobody can probe which accounts have a photo.
         abort_unless($allowed && $owner->avatar_path && Storage::disk('local')->exists($owner->avatar_path), 404);

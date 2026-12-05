@@ -2,6 +2,8 @@
 
 namespace App\Models\Concerns;
 
+use App\Support\Notifier;
+
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -33,6 +35,8 @@ trait HasPublication
     public function publishNow(): void
     {
         $this->forceFill(['status' => 'published', 'published_at' => now()])->save();
+
+        Notifier::contentPublished($this);
     }
 
     public function unpublish(): void

@@ -73,7 +73,7 @@ abstract class ManagesTransactions extends Controller
         $typeColumn = $this->typeColumn();
 
         $records = (clone $base)
-            ->with('user:id,name,purok')
+            ->with('user:id,name,purok,avatar_path')
             ->when(in_array($status, $class::STATUSES, true), fn ($q) => $q->where('status', $status))
             ->when($typeColumn && $type !== '' && array_key_exists($type, $this->typeOptions()), fn ($q) => $q->where($typeColumn, $type))
             ->when($term !== '', function ($query) use ($term) {

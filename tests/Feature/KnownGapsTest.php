@@ -148,19 +148,39 @@ class KnownGapsTest extends TestCase
         $this->assertNull($user->fresh()->avatar_path);
     }
 
-    public function test_photo_is_visible_only_to_owner_own_barangay_admin_and_super_admin(): void
+    public function test_photo_visibility_follows_barangay_boundaries(): void
     {
         $owner = $this->resident();
         $this->actingAs($owner)->post('/resident/profile/photo', ['photo' => $this->photo()]);
         $url = $owner->fresh()->avatarUrl();
 
+        // Same barangay (residents and officials) and the Super Admin can see it.
+        $this->actingAs($this->resident($this->a))->get($url)->assertOk();
         $this->actingAs($this->admin($this->a))->get($url)->assertOk();
         $this->actingAs(User::factory()->create(['role' => User::ROLE_SUPER_ADMIN, 'barangay_id' => null]))->get($url)->assertOk();
 
+        // Another barangay (resident or admin) cannot.
         $this->actingAs($this->admin($this->b))->get($url)->assertNotFound();
-        $this->actingAs($this->resident($this->a))->get($url)->assertNotFound();
+        $this->actingAs($this->resident($this->b))->get($url)->assertNotFound();
+
+        // Barangay admins see each other's photos across barangays (Inter-Barangay).
+        $adminA = $this->admin($this->a);
+        $this->actingAs($adminA)->post('/admin/profile/photo', ['photo' => $this->photo()]);
+        $this->actingAs($this->admin($this->b))->get($adminA->fresh()->avatarUrl())->assertOk();
+        $this->actingAs($this->resident($this->b))->get($adminA->fresh()->avatarUrl())->assertNotFound();
+
         auth()->logout();
         $this->get($url)->assertRedirect();
+    }
+
+    public function test_admins_of_different_barangays_can_see_each_others_photo(): void
+    {
+        $adminA = $this->admin($this->a);
+        $this->actingAs($adminA)->post('/admin/profile/photo', ['photo' => $this->photo()]);
+        $url = $adminA->fresh()->avatarUrl();
+
+        $this->actingAs($this->admin($this->b))->get($url)->assertOk();
+        $this->actingAs($this->resident($this->b))->get($url)->assertNotFound();
     }
 
     public function test_admin_photo_change_is_audited(): void

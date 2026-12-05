@@ -28,7 +28,7 @@
         <tbody>
             @forelse($admins as $a)
                 <tr class="border-t border-gray-100">
-                    <td class="px-6 py-3 font-medium">{{ $a->name }}<span class="block text-xs text-gray-500">{{ $a->email }}</span></td>
+                    <td class="px-6 py-3 font-medium"><div class="flex items-center gap-3">@include('partials.avatar', ['user' => $a, 'class' => 'w-8 h-8 text-xs font-bold shrink-0'])<div>{{ $a->name }}<span class="block text-xs text-gray-500">{{ $a->email }}</span></div></div></td>
                     <td class="px-6 py-3">{{ $a->barangay?->name ?? '—' }}@if($a->barangay && ! $a->barangay->isActive()) <span class="text-xs text-red-600">(inactive)</span>@endif</td>
                     <td class="px-6 py-3"><span class="px-2 py-1 rounded-full text-xs font-bold {{ $a->is_active ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600' }}">{{ $a->is_active ? 'Active' : 'Deactivated' }}</span></td>
                     <td class="px-6 py-3">

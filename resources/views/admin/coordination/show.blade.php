@@ -13,7 +13,8 @@
             <!-- Request -->
             <div class="bg-surface-card rounded-2xl border border-gray-100 shadow-sm p-6">
                 <div class="flex items-start justify-between gap-4">
-                    <div class="min-w-0">
+                    @if($req->creator)@include('partials.avatar', ['user' => $req->creator, 'class' => 'w-11 h-11 font-bold shrink-0'])@endif
+                    <div class="min-w-0 flex-1">
                         <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{{ $req->reference_no }} · {{ \App\Models\CoordinationRequest::TYPES[$req->type] ?? $req->type }}</p>
                         <h2 class="text-xl font-extrabold text-brand-navy mt-1">{{ $req->subject }}</h2>
                         <p class="text-xs text-gray-500 mt-1">
@@ -39,7 +40,8 @@
                             <p class="text-center text-[11px] text-gray-400"><span class="bg-gray-100 rounded-full px-3 py-1">{{ $m->body }} · {{ $m->created_at->format('M j, g:i A') }}</span></p>
                         @else
                             @php $mine = $m->barangay_id === $me; @endphp
-                            <div class="flex {{ $mine ? 'justify-end' : 'justify-start' }}">
+                            <div class="flex items-end gap-2 {{ $mine ? 'justify-end flex-row-reverse' : 'justify-start' }}">
+                                @if($m->author)@include('partials.avatar', ['user' => $m->author, 'class' => 'w-8 h-8 text-xs font-bold shrink-0'])@endif
                                 <div class="max-w-[85%] rounded-2xl px-4 py-3 {{ $mine ? 'bg-brand-teal text-white rounded-br-sm' : 'bg-gray-100 text-gray-800 rounded-bl-sm' }}">
                                     <p class="text-sm whitespace-pre-line break-words">{{ $m->body }}</p>
                                     <p class="text-[10px] mt-1.5 {{ $mine ? 'text-teal-100' : 'text-gray-400' }}">{{ $m->author?->name }} · {{ $m->barangay?->name }} · {{ $m->created_at->format('M j, g:i A') }}</p>

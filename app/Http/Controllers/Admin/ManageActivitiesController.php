@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\Notifier;
+
 use App\Models\ActivityLog;
 use App\Models\Activity;
 use App\Models\ActivityRegistration;
@@ -135,7 +137,7 @@ class ManageActivitiesController extends ManagesContent
         $status = (string) $request->input('status');
 
         $registrations = $activity->registrations()
-            ->with('user:id,name,email,phone,purok,role')
+            ->with('user:id,name,email,phone,purok,role,avatar_path')
             ->when(in_array($status, ActivityRegistration::STATUSES, true), fn ($q) => $q->where('status', $status))
             ->orderBy('created_at')
             ->paginate(20)
@@ -194,6 +196,12 @@ class ManageActivitiesController extends ManagesContent
             $activity->forceFill(['cancelled_at' => now(), 'cancellation_reason' => $data['reason']])->save();
 
             ActivityLog::record('activity.cancelled', "Cancelled event \"{$activity->title}\": {$data['reason']}", $activity, $admin->barangay_id);
+
+            Notifier::send(
+                $activity->registrations()->pluck('user_id'), 'activities',
+                'Event cancelled: '.$activity->title, $data['reason'],
+                route('resident.activities.show', $activity->id, false), (int) $activity->barangay_id,
+            );
         });
 
         return back()->with('status', 'The event is cancelled. Residents will see the reason.');

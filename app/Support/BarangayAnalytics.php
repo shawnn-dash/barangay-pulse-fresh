@@ -198,7 +198,7 @@ class BarangayAnalytics
         $rows = collect();
 
         foreach (self::TYPES as $key => [$model, $routePrefix, $label]) {
-            $query = $model::query()->with('user:id,name')->where('barangay_id', $barangayId)->whereIn('status', self::OPEN[$key]);
+            $query = $model::query()->with('user:id,name,avatar_path')->where('barangay_id', $barangayId)->whereIn('status', self::OPEN[$key]);
             if ($overdueOnly) {
                 $query->where('status', 'pending')->where('created_at', '<=', now()->subDays(self::ATTENTION_DAYS));
             }
@@ -209,6 +209,7 @@ class BarangayAnalytics
                     'label' => $key === 'service' ? ServiceCatalog::label($record->service_type) : $label,
                     'reference' => $record->reference_no,
                     'applicant' => $record->user?->name ?? 'Unknown resident',
+                    'applicant_user' => $record->user,
                     'summary' => $record->summary(),
                     'status' => $record->status,
                     'created_at' => $record->created_at,

@@ -60,7 +60,7 @@
                         <tr class="hover:bg-gray-50/50 transition {{ $r->verification_status === 'pending' && $r->is_active ? 'bg-teal-50/20' : '' }}">
                             <td class="py-4">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 rounded-full bg-brand-teal text-white flex items-center justify-center font-bold">{{ $r->initial() }}</div>
+                                    @include('partials.avatar', ['user' => $r, 'class' => 'w-9 h-9 font-bold'])
                                     <div>
                                         <p class="font-bold text-brand-navy">{{ $r->name }}</p>
                                         <p class="text-[10px] text-gray-400">{{ $r->email }}@if($r->isYouth()) · Youth / SK @endif</p>
@@ -101,7 +101,7 @@
             </div>
             @if($nextPending)
                 <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl border border-gray-100">
-                    <div class="w-10 h-10 rounded-full bg-brand-teal text-white flex items-center justify-center font-bold">{{ $nextPending->initial() }}</div>
+                    @include('partials.avatar', ['user' => $nextPending, 'class' => 'w-10 h-10 font-bold'])
                     <div>
                         <h4 class="font-bold text-brand-navy text-xs">{{ $nextPending->name }}</h4>
                         <p class="text-[10px] text-gray-400">{{ $nextPending->purok ?: 'No purok given' }} · {{ $nextPending->phone ?: 'No phone' }}</p>

@@ -32,7 +32,7 @@
         <tbody>
             @forelse($residents as $r)
                 <tr class="border-t border-gray-100 align-top">
-                    <td class="px-6 py-3 font-medium">{{ $r->name }}<span class="block text-xs text-gray-500">{{ $r->email }}</span></td>
+                    <td class="px-6 py-3 font-medium"><div class="flex items-center gap-3">@include('partials.avatar', ['user' => $r, 'class' => 'w-8 h-8 text-xs font-bold shrink-0'])<div>{{ $r->name }}<span class="block text-xs text-gray-500">{{ $r->email }}</span></div></div></td>
                     <td class="px-6 py-3">
                         <form method="POST" action="{{ route('superadmin.residents.update', $r) }}" class="flex flex-wrap items-center gap-2">
                             @csrf @method('PATCH')

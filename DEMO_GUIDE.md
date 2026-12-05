@@ -31,7 +31,9 @@ php artisan db:seed --class=DemoSeeder   # adds sample data; refuses to run in p
 5. **Role protection:** while signed in as a resident, open `/admin/dashboard`. It answers 403.
 6. **Super Admin:** platform totals, filter by barangay, Activity Logs, Content overview.
 7. **Inter-barangay:** as `admin.mabini@demo.test` open **Barangay Network**, view San Roque's public profile and **Send a request** (e.g. borrow chairs). Sign in as `admin.sanroque@demo.test` in a second browser: the sidebar badge shows the new request. Accept it, chat, then mark it completed. Open `/admin/inter-barangay/<id of a request between other barangays>` to show the 404.
-8. **Pending resident** (`noel.castillo.mabini@demo.test`): can browse, but submitting is blocked until an admin verifies them.
+8. **Live red numbers:** keep a resident page open (e.g. `maria.santos.mabini@demo.test`) and, in another window as `admin.mabini@demo.test`, move one of her requests to *Under Review*. Within about 20 seconds a pop-up appears at the bottom right and the red number on **My Transactions** goes up, with no page reload. Opening the section clears the number. The same happens for admins when a resident submits something, and for Inter-Barangay messages.
+9. **Profile photos:** upload a photo in **My Profile**. It then shows in the header, on the Freedom Wall (not on anonymous posts), and on the admin's Resident Records, request pages, participants list and Inter-Barangay conversations.
+10. **Pending resident** (`noel.castillo.mabini@demo.test`): can browse, but submitting is blocked until an admin verifies them.
 
 ## 3. Pre-demo checklist
 
@@ -45,8 +47,10 @@ php artisan db:seed --class=DemoSeeder   # adds sample data; refuses to run in p
 
 ## 4. Known limits (say these before the panel asks)
 
-Volunteer and Rewards (phase 6), email verification (the barangay verifies residents instead), no live push notifications for inter-barangay messages (the page and badge update on reload),
-Terms and Privacy pages, profile photos, custom 403/404/429 pages, and the notification bell (decorative).
+- Volunteer and Rewards (phase 6) was skipped on purpose.
+- Email verification is not used: the barangay verifies residents instead.
+- Notifications are "near-live": the page checks every ~20 seconds (no websockets, so it works on free hosting). They appear as red numbers in the sidebar and a small pop-up, not as email or phone push.
+- Photos are visible to signed-in people of the same barangay (plus admins across barangays, and the Super Admin). Outsiders and guests cannot open them.
 
 ## 5. What the tests cover
 

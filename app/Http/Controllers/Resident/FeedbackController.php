@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Resident;
 
+use Illuminate\Support\Str;
+
+use App\Support\Notifier;
+
 use App\Http\Controllers\Controller;
 use App\Models\FeedbackPost;
 use App\Models\FeedbackReply;
@@ -28,7 +32,7 @@ class FeedbackController extends Controller
 
         $posts = FeedbackPost::query()
             ->onWall($user)
-            ->with(['author:id,name,purok', 'replies.author:id,name,role'])
+            ->with(['author:id,name,purok,avatar_path', 'replies.author:id,name,role,avatar_path'])
             ->withCount(['likes', 'replies'])
             ->withExists(['likes as liked_by_me' => fn ($q) => $q->where('users.id', $user->id)])
             ->when($type !== '', fn ($q) => $q->where('type', $type))
@@ -63,6 +67,8 @@ class FeedbackController extends Controller
         $post->user_id = $user->id;
         $post->status = $post->isTracked() ? 'open' : null;
         $post->save();
+
+        Notifier::wallPostCreated($post, $user);
 
         return redirect()->route('resident.feedback.index')->with('status', 'Your post is on the wall.');
     }
@@ -107,6 +113,9 @@ class FeedbackController extends Controller
         $reply->is_official = false;
         $reply->save();
 
+        // The post's owner hears about it (not when they reply to themselves).
+        Notifier::send([$post->user_id], 'feedback', $user->name.' replied to your post', Str::limit($data['body'], 120), route('resident.feedback.index', [], false).'#post-'.$post->id, (int) $post->barangay_id, $user->id);
+
         return back()->with('status', 'Reply posted.');
     }
 
@@ -150,6 +159,10 @@ class FeedbackController extends Controller
         $report->feedback_post_id = $post->id;
         $report->user_id = $user->id;
         $report->save();
+
+        $reportTitle = 'A Freedom Wall post was reported';
+        Notifier::send(Notifier::adminsOf((int) $post->barangay_id), 'feedback', $reportTitle, $data['reason'], route('admin.feedback.show', $post->id, false), (int) $post->barangay_id);
+        Notifier::send(Notifier::superAdmins(), 'content', $reportTitle, $data['reason'], route('superadmin.content.index', [], false), (int) $post->barangay_id);
 
         return back()->with('status', 'Thank you. The barangay admins will review this post.');
     }
@@ -203,7 +216,7 @@ class FeedbackController extends Controller
             ->groupBy('user_id')
             ->orderByDesc('total')
             ->limit(3)
-            ->with('author:id,name,purok')
+            ->with('author:id,name,purok,avatar_path')
             ->get();
     }
 }

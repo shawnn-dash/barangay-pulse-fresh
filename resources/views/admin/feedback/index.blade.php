@@ -35,7 +35,7 @@
                     <tbody class="divide-y divide-gray-50 text-xs">
                         @forelse($posts as $post)
                             <tr class="hover:bg-gray-50/50 transition {{ $post->is_hidden ? 'opacity-60' : '' }}">
-                                <td class="px-5 py-4"><p class="font-bold text-brand-navy">{{ $post->author?->name ?? 'Resident' }}</p>@if($post->is_anonymous)<p class="text-[10px] text-gray-400">posted anonymously</p>@endif</td>
+                                <td class="px-5 py-4"><div class="flex items-center gap-3">@if($post->author)@include('partials.avatar', ['user' => $post->author, 'class' => 'w-8 h-8 text-xs font-bold shrink-0'])@endif<div><p class="font-bold text-brand-navy">{{ $post->author?->name ?? 'Resident' }}</p>@if($post->is_anonymous)<p class="text-[10px] text-gray-400">posted anonymously</p>@endif</div></div></td>
                                 <td class="px-5 py-4 text-amber-500 whitespace-nowrap">{{ $post->rating ? str_repeat('★', $post->rating) : '—' }}</td>
                                 <td class="px-5 py-4 max-w-xs"><span class="text-[9px] font-bold uppercase text-teal-700 bg-teal-50 px-2 py-0.5 rounded">{{ $post->typeLabel() }}</span><p class="text-gray-600 truncate mt-1">{{ \Illuminate\Support\Str::limit($post->message, 90) }}</p><p class="text-[10px] text-gray-400">{{ $post->replies_count }} replies · {{ $post->likes_count }} likes</p></td>
                                 <td class="px-5 py-4 text-gray-500 whitespace-nowrap">{{ $post->created_at->format('M j, Y') }}</td>

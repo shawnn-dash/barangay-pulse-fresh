@@ -472,10 +472,12 @@ class InterBarangayTest extends TestCase
     {
         $this->request();
 
+        // The sidebar number is always in the page (the live script redraws it); it is only hidden when there is nothing waiting.
         $this->actingAs($this->adminB)->get('/admin/dashboard')->assertOk()->assertSee('Inter-barangay replies due')
-            ->assertSee('title="Conversations waiting for your reply"', false);
+            ->assertSee('data-nav-badge="inter-barangay"', false)
+            ->assertDontSee('data-nav-badge="inter-barangay" hidden', false);
         $this->actingAs($this->adminA)->get('/admin/dashboard')->assertOk()
-            ->assertDontSee('title="Conversations waiting for your reply"', false);
+            ->assertSee('data-nav-badge="inter-barangay" hidden', false);
     }
 
     public function test_list_filters_and_waiting_markers(): void

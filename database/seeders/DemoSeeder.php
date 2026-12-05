@@ -19,6 +19,7 @@ use App\Models\Project;
 use App\Models\ProjectUpdate;
 use App\Models\ServiceRequest;
 use App\Models\User;
+use App\Support\Notifier;
 use App\Support\ServiceCatalog;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -73,7 +74,8 @@ class DemoSeeder extends Seeder
         mt_srand(2026);
         $this->password = (string) (env('DEMO_PASSWORD') ?: Str::password(14, symbols: false));
 
-        DB::transaction(function () {
+        // Muted: the history below must not create one notification per row.
+        Notifier::muted(fn () => DB::transaction(function () {
             $this->accounts[] = ['Super Admin', 'superadmin'.self::DOMAIN, '(platform)'];
             $this->makeUser('Demo Super Admin', 'superadmin'.self::DOMAIN, User::ROLE_SUPER_ADMIN, null, 'verified');
 
@@ -82,7 +84,9 @@ class DemoSeeder extends Seeder
             }
 
             $this->seedCoordination();
-        });
+        }));
+
+        $this->seedNotifications();
 
         $this->command?->info('Demo data created. Sign in with these accounts (shared password shown below, once):');
         $this->command?->table(['Role', 'Email', 'Barangay'], $this->accounts);
@@ -370,6 +374,29 @@ class DemoSeeder extends Seeder
             }
             if ($n === 3) {
                 FeedbackReport::forceCreate(['feedback_post_id' => $post->id, 'user_id' => $residents[0]->id, 'reason' => 'Possible spam']);
+            }
+        }
+    }
+
+    /** A few unread items, so the sidebar red numbers have something to show on demo day. */
+    private function seedNotifications(): void
+    {
+        foreach (Barangay::where('code', 'like', 'DEMO-%')->get() as $barangay) {
+            foreach ([ServiceRequest::class, BlotterReport::class, HealthAppointment::class, CommunityReport::class] as $class) {
+                $class::query()->with('user')->where('barangay_id', $barangay->id)->where('status', 'pending')
+                    ->latest('id')->limit(2)->get()
+                    ->each(fn ($record) => $record->user ? Notifier::transactionSubmitted($record, $record->user) : null);
+            }
+
+            $handled = ServiceRequest::query()->with('handler')->where('barangay_id', $barangay->id)
+                ->whereNotNull('handled_by')->latest('id')->first();
+            if ($handled?->handler) {
+                Notifier::transactionUpdated($handled, $handled->status, $handled->handler);
+            }
+
+            $announcement = Announcement::query()->where('barangay_id', $barangay->id)->published()->latest('id')->first();
+            if ($announcement) {
+                Notifier::contentPublished($announcement);
             }
         }
     }

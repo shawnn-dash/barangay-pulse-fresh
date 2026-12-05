@@ -58,11 +58,13 @@
                 <a href="/resident/activities" class="flex items-center px-4 py-2.5 rounded-lg text-sm transition {{ request()->is('resident/activities*') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                     Barangay Activities
+                @include('partials.nav-badge', ['section' => 'activities'])
                 </a>
                 
                 <a href="/resident/transactions" class="flex items-center px-4 py-2.5 rounded-lg text-sm transition {{ request()->is('resident/transactions*') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
                     My Transactions
+                @include('partials.nav-badge', ['section' => 'transactions'])
                 </a>
                 
                 <a href="/resident/reports/create" class="flex items-center px-4 py-2.5 rounded-lg text-sm transition {{ request()->is('resident/reports*') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
@@ -76,16 +78,19 @@
                 <a href="/resident/announcements" class="flex items-center px-4 py-2.5 rounded-lg text-sm transition {{ request()->is('resident/announcements*') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
                     Announcements
+                @include('partials.nav-badge', ['section' => 'announcements'])
                 </a>
                 
                 <a href="/resident/infrastructure" class="flex items-center px-4 py-2.5 rounded-lg text-sm transition {{ request()->is('resident/infrastructure*') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                     Infrastructure Projects
+                @include('partials.nav-badge', ['section' => 'infrastructure'])
                 </a>
                 
                 <a href="/resident/feedback" class="flex items-center px-4 py-2.5 rounded-lg text-sm transition {{ request()->is('resident/feedback*') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"></path></svg>
                     Community Feedback
+                @include('partials.nav-badge', ['section' => 'feedback'])
                 </a>
 
                 <!-- User Options -->
@@ -93,6 +98,7 @@
                 <a href="/resident/profile" class="flex items-center px-4 py-2.5 rounded-lg text-sm transition {{ request()->is('resident/profile') ? 'bg-brand-teal text-white font-bold' : 'text-gray-300 font-medium hover:bg-white hover:bg-opacity-5' }}">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
                     My Profile
+                @include('partials.nav-badge', ['section' => 'profile'])
                 </a>
                 
             <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="w-full text-left flex items-center px-4 py-2.5 text-gray-300 font-medium hover:bg-white hover:bg-opacity-5 rounded-lg text-sm transition">
@@ -139,5 +145,6 @@
             @yield('content')
         </main>
     </div>
+    @include('partials.live-notifications')
 </body>
 </html>

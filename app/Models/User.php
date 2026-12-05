@@ -173,6 +173,19 @@ class User extends Authenticatable
         return strtoupper(mb_substr((string) $this->name, 0, 1));
     }
 
+    /**
+     * Who may see this person's profile photo. Signed-in people see each other's photos inside their own
+     * barangay (residents and officials alike); barangay admins also see other barangays' admins (Inter-Barangay);
+     * the Super Admin sees everyone. A resident of another barangay sees nothing.
+     */
+    public function canSeeAvatarOf(User $owner): bool
+    {
+        return $this->id === $owner->id
+            || $this->isSuperAdmin()
+            || ($this->barangay_id !== null && $this->barangay_id === $owner->barangay_id)
+            || ($this->isAdmin() && $owner->isAdmin());
+    }
+
     /** URL of the profile photo (served by a policy-checked route), or null when there is none. */
     public function avatarUrl(): ?string
     {

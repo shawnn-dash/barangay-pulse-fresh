@@ -20,7 +20,7 @@
                 <form method="POST" action="{{ route('resident.feedback.store') }}" class="space-y-3">
                     @csrf
                     <div class="flex gap-3">
-                        <div class="w-10 h-10 rounded-full bg-brand-teal text-white flex items-center justify-center font-bold shrink-0">{{ $me->initial() }}</div>
+                        @include('partials.avatar', ['user' => $me, 'class' => 'w-10 h-10 font-bold shrink-0'])
                         <textarea name="message" rows="3" required minlength="3" maxlength="1000" placeholder="What's on your mind, {{ \Illuminate\Support\Str::of($me->name)->before(' ') }}? Use #hashtags to start a topic." class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-brand-teal">{{ old('message') }}</textarea>
                     </div>
                     @error('message')<p class="text-xs text-red-700">{{ $message }}</p>@enderror
@@ -58,7 +58,11 @@
             <article id="post-{{ $post->id }}" class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-3">
                 <div class="flex items-start justify-between gap-3">
                     <div class="flex gap-3">
-                        <div class="w-10 h-10 rounded-full {{ ($post->is_anonymous && ! $mine) ? 'bg-gray-300' : 'bg-brand-teal' }} text-white flex items-center justify-center font-bold shrink-0">{{ ($post->is_anonymous && ! $mine) ? '?' : $post->author?->initial() }}</div>
+                        @if(($post->is_anonymous && ! $mine) || ! $post->author)
+                            <div class="w-10 h-10 rounded-full bg-gray-300 text-white flex items-center justify-center font-bold shrink-0" aria-hidden="true">?</div>
+                        @else
+                            @include('partials.avatar', ['user' => $post->author, 'class' => 'w-10 h-10 font-bold shrink-0'])
+                        @endif
                         <div>
                             <p class="font-bold text-gray-900 text-sm">{{ $post->authorLabel($me) }}</p>
                             <p class="text-[11px] text-gray-400">{{ $post->created_at->diffForHumans() }}@if(! $post->is_anonymous && $post->author?->purok) · {{ $post->author->purok }}@endif</p>
@@ -108,7 +112,11 @@
                 @if($post->replies->isNotEmpty())
                     <div class="space-y-3 pl-4 border-l-2 border-gray-100">
                         @foreach($post->replies as $reply)
-                            <div class="text-xs">
+                            <div class="text-xs flex gap-2">
+                                @if($reply->author)
+                                    @include('partials.avatar', ['user' => $reply->author, 'class' => 'w-7 h-7 text-[10px] font-bold shrink-0'])
+                                @endif
+                                <div class="min-w-0">
                                 <p class="font-bold text-gray-900">
                                     @if($reply->is_official)<span class="bg-teal-600 text-white text-[9px] font-extrabold px-2 py-0.5 rounded mr-1">BARANGAY OFFICIAL</span>Official reply
                                     @else{{ $reply->author?->name ?? 'Resident' }}@endif
@@ -118,6 +126,7 @@
                                 @if((int) $reply->user_id === (int) $me->id)
                                     <form method="POST" action="{{ route('resident.feedback.replies.destroy', [$post->id, $reply->id]) }}" onsubmit="return confirm('Remove your reply?')" class="mt-1">@csrf @method('DELETE')<button type="submit" class="text-[10px] font-bold text-red-500 hover:underline">Remove</button></form>
                                 @endif
+                                </div>
                             </div>
                         @endforeach
                     </div>
@@ -165,7 +174,7 @@
             <h3 class="font-bold text-gray-900 text-sm mb-3">Active Neighbors</h3>
             @forelse($neighbors as $n)
                 <div class="flex items-center gap-3 py-2">
-                    <div class="w-8 h-8 rounded-full bg-brand-teal text-white flex items-center justify-center text-xs font-bold">{{ $n->author?->initial() }}</div>
+                    @if($n->author)@include('partials.avatar', ['user' => $n->author, 'class' => 'w-8 h-8 text-xs font-bold'])@endif
                     <div class="text-xs"><p class="font-bold text-gray-900">{{ $n->author?->name }}</p><p class="text-[10px] text-gray-400">{{ $n->total }} {{ \Illuminate\Support\Str::plural('post', $n->total) }} this week</p></div>
                 </div>
             @empty

@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Illuminate\Support\Str;
+
+use App\Support\Notifier;
+
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\FeedbackPost;
@@ -31,7 +35,7 @@ class ManageFeedbackController extends Controller
         $term = trim((string) $request->input('q'));
 
         $posts = (clone $base)
-            ->with('author:id,name,purok')
+            ->with('author:id,name,purok,avatar_path')
             ->withCount(['replies', 'likes', 'reports as open_reports_count' => fn ($q) => $q->whereNull('resolved_at')])
             ->when($type !== '', fn ($q) => $q->where('type', $type))
             ->when($status !== '', fn ($q) => $q->where('status', $status))
@@ -66,7 +70,7 @@ class ManageFeedbackController extends Controller
     public function show(Request $request, string $id): View
     {
         $post = $this->find($request, $id);
-        $post->load(['author:id,name,email,phone,purok', 'replies.author:id,name,role', 'reports.reporter:id,name'])->loadCount('likes');
+        $post->load(['author:id,name,email,phone,purok,avatar_path', 'replies.author:id,name,role,avatar_path', 'reports.reporter:id,name'])->loadCount('likes');
 
         return view('admin.feedback.show', compact('post'));
     }
@@ -86,6 +90,8 @@ class ManageFeedbackController extends Controller
             $reply->save();
 
             ActivityLog::record('feedback.replied', "Official reply on feedback #{$post->id}.", $post, $admin->barangay_id);
+
+            Notifier::send([$post->user_id], 'feedback', 'The barangay replied to your post', Str::limit($data['body'], 120), route('resident.feedback.index', [], false).'#post-'.$post->id, (int) $post->barangay_id, $admin->id);
         });
 
         return back()->with('status', 'Official reply posted.');
@@ -105,6 +111,8 @@ class ManageFeedbackController extends Controller
         DB::transaction(function () use ($admin, $post, $data) {
             $post->forceFill(['status' => $data['status']])->save();
             ActivityLog::record('feedback.status_changed', "Feedback #{$post->id} set to {$data['status']}.", $post, $admin->barangay_id);
+
+            Notifier::send([$post->user_id], 'feedback', 'Your feedback is now '.str_replace('_', ' ', $data['status']), Str::limit($post->message, 100), route('resident.feedback.index', [], false).'#post-'.$post->id, (int) $post->barangay_id, $admin->id);
         });
 
         return back()->with('status', 'Status updated.');
@@ -126,6 +134,8 @@ class ManageFeedbackController extends Controller
             $post->openReports()->update(['resolved_at' => now()]);   // the reports have been acted on
 
             ActivityLog::record('feedback.hidden', "Hid feedback #{$post->id}: {$data['reason']}", $post, $admin->barangay_id);
+
+            Notifier::send([$post->user_id], 'feedback', 'Your post was hidden by the barangay', $data['reason'], route('resident.feedback.index', [], false), (int) $post->barangay_id, $admin->id);
         });
 
         return back()->with('status', 'The post is hidden from the wall.');

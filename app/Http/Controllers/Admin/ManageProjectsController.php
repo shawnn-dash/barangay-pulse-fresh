@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\Notifier;
+
 use App\Models\ActivityLog;
 use App\Models\CommunityReport;
 use App\Models\Project;
@@ -189,6 +191,14 @@ class ManageProjectsController extends ManagesContent
             ])->save();
 
             ActivityLog::record('project.updated_progress', "Project \"{$project->title}\": {$data['phase']}, {$progress}%.", $project, $admin->barangay_id);
+
+            if ($project->isPublished()) {
+                Notifier::send(
+                    Notifier::residentsOf((int) $project->barangay_id), 'infrastructure',
+                    'Project update: '.$project->title, $progress.'% - '.ucwords(str_replace('_', ' ', $data['phase'])),
+                    route('resident.infrastructure.show', $project->id, false), (int) $project->barangay_id,
+                );
+            }
         });
 
         return back()->with('status', 'Progress update saved.');
